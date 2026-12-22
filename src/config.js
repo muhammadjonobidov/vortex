@@ -45,7 +45,11 @@ const NETWORKS = {
     title: "Vortex Mainnet",
     initialTarget: "00000" + F.repeat(59), // старые правила: 20 нулевых бит в начале хеша
     maxTarget: "0000" + F.repeat(60), // 16 нулевых бит — самая лёгкая сложность в mainnet
-    rulesForkHeight: 1000, // новые правила включаются жёсткой развилкой на блоке #1000
+    rulesForkHeight: 1000, // первые новые правила: 6,25 VRTX, включаются на блоке #1000
+    // Вторая развилка экономики: 72 VRTX и деление пополам каждые 187 500 блоков (около 7 лет).
+    economyForkHeight: 1008, // новые числа эмиссии включаются на блоке #1008
+    economyInitialRewardCoins: 72, // 7 200 000 000 вортов в первой эпохе новой экономики
+    economyHalvingInterval: 187500, // каждые 187 500 блоков награда делится пополам
     // Начальная сложность новых правил: 91 000 хеш/с × 600 с ≈ 54 600 000 хешей на блок.
     // target = floor(2^256 / 54 600 000) ≈ 25,7 нулевых бит (около 26).
     newInitialTarget: "0000004ea9935a8a722d13409d4e3c1bdf3bb303b00692a353fcb9724c2fd224",
@@ -97,3 +101,4 @@ function defaultWalletPath(net) {
 }
 
 module.exports = { NETWORKS, getNetwork, defaultDataDir, defaultWalletPath, ZEROS32 };
+

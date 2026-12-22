@@ -46,6 +46,9 @@ function clampBig(n, lo, hi) { return n < lo ? lo : n > hi ? hi : n; }
 function hasRulesFork(net, height) {
   return Number.isInteger(net.rulesForkHeight) && height >= net.rulesForkHeight;
 }
+function hasEconomyFork(net, height) {
+  return Number.isInteger(net.economyForkHeight) && height >= net.economyForkHeight;
+}
 function expectedTarget(net, prefix, height) {
   if (hasRulesFork(net, height)) {
     const fork = net.rulesForkHeight;
@@ -79,6 +82,15 @@ function expectedTarget(net, prefix, height) {
 }
 function blockSubsidy(net, height) {
   if (height <= 0) return 0;
+  if (hasEconomyFork(net, height)) {
+    const first = Math.round((net.economyInitialRewardCoins === undefined ? 72 : net.economyInitialRewardCoins) * net.unitsPerCoin);
+    const interval = net.economyHalvingInterval || 187500;
+    const fork = net.economyForkHeight;
+    const epoch = Math.floor((height - fork) / interval);
+    if (epoch >= 53) return 0;
+    const reward = Math.floor(first / Math.pow(2, epoch));
+    return reward > 0 ? reward : 0;
+  }
   if (hasRulesFork(net, height)) {
     const first = Math.round((net.newInitialRewardCoins === undefined ? 6.25 : net.newInitialRewardCoins) * net.unitsPerCoin);
     const interval = net.halvingInterval || 2160000;
@@ -281,7 +293,7 @@ function checkMempoolTx(net, tx, utxos, mempoolTxs, tipHeight) {
 
 module.exports = {
   BLOCK_VERSION, COINBASE_MATURITY, hasRulesFork, headerString, hashHeader, powPrefix, merkleRoot,
-  targetBig, workOf, chainWork, zeroBits, expectedTarget, blockSubsidy, maxSupply,
+  targetBig, workOf, chainWork, zeroBits, expectedTarget, blockSubsidy, maxSupply, hasEconomyFork,
   plannedSupply, genesisBlock, genesisHash, medianTimePast, applyTx, checkBlock,
   validateChain, checkMempoolTx,
 };
