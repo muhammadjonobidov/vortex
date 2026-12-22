@@ -3,6 +3,7 @@
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
+const https = require("https");
 const { getNetwork, defaultDataDir, defaultWalletPath, NETWORKS } = require("./src/config");
 const { sha256hex, isAddress } = require("./src/crypto");
 const chainLib = require("./src/chain");
@@ -43,9 +44,11 @@ function rpcCall(rpcUrl, method, params = [], timeoutMs = 60000) {
   return new Promise((resolve, reject) => {
     let u;
     try { u = new URL(rpcUrl); } catch (e) { return reject(new Error("неверный адрес RPC: " + rpcUrl)); }
-    if (u.protocol !== "http:") return reject(new Error("RPC поддерживает только http:// (локальный узел)"));
+    if (u.protocol !== "http:" && u.protocol !== "https:") return reject(new Error("RPC поддерживает только http:// и https://"));
+    const isHttps = u.protocol === "https:";
+    const rpcPath = (u.pathname && u.pathname !== "/" ? u.pathname : "/rpc") + (u.search || "");
     const payload = JSON.stringify({ method, params });
-    const req = http.request({ hostname: u.hostname, port: u.port || 80, path: "/rpc", method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) }, timeout: timeoutMs }, (res) => {
+    const req = (isHttps ? https : http).request({ hostname: u.hostname, port: u.port || (isHttps ? 443 : 80), path: rpcPath, method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) }, timeout: timeoutMs }, (res) => {
       const chunks = [];
       res.on("data", (c) => chunks.push(c));
       res.on("end", () => {
