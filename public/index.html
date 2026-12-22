@@ -2,133 +2,217 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Vortex — обозреватель сети VRTX</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060e" />
+  <title>Vortex — кошелёк и обозреватель VRTX</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120f24'/%3E%3Cpath d='M32 10a22 22 0 1 1-21 16' fill='none' stroke='%23a78bfa' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2322d3ee'/%3E%3C/svg%3E" />
   <style>
-    :root { --bg: #07060f; --panel: rgba(21, 18, 40, 0.78); --panel2: rgba(30, 26, 56, 0.6); --border: rgba(139, 92, 246, 0.22); --text: #ece9ff; --muted: #948db6; --violet: #a78bfa; --cyan: #22d3ee; --green: #34d399; --pink: #f472b6; --amber: #fbbf24; --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; min-height: 100vh; position: relative; overflow-x: hidden; }
-    .bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(900px 600px at 8% -8%, rgba(124, 58, 237, 0.28), transparent 60%), radial-gradient(800px 520px at 100% 0%, rgba(34, 211, 238, 0.14), transparent 60%), radial-gradient(900px 700px at 50% 120%, rgba(244, 114, 182, 0.10), transparent 60%); }
-    .bg::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(167, 139, 250, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(167, 139, 250, 0.05) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%); }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 22px 40px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo { width: 56px; height: 56px; filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45)); }
-    .brand h1 { margin: 0; font-size: 30px; letter-spacing: 0.22em; font-weight: 800; background: linear-gradient(100deg, #c4b5fd 0%, #a78bfa 35%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.1; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; }
-    .brand p b { color: var(--cyan); letter-spacing: 0.12em; }
-    .net { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite; }
-    .dot.off { background: #ef4444; box-shadow: 0 0 12px #ef4444; animation: none; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    .pill { border: 1px solid var(--border); background: rgba(139, 92, 246, 0.12); color: #d8ccff; padding: 5px 12px; border-radius: 999px; font-size: 12px; letter-spacing: 0.05em; white-space: nowrap; }
-    a.mine-link { border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(34, 211, 238, 0.12); color: #bdf3fb; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-    a.mine-link:hover { background: rgba(34, 211, 238, 0.22); }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
-    h2 { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #c9bfee; display: flex; align-items: center; gap: 8px; }
-    .count { font-family: var(--mono); font-size: 12px; background: rgba(34, 211, 238, 0.12); color: var(--cyan); border-radius: 999px; padding: 1px 9px; letter-spacing: 0; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-    .stat { padding: 16px 18px; position: relative; overflow: hidden; }
-    .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--violet), var(--cyan)); opacity: 0.8; }
-    .stat .label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .stat .value { font-family: var(--mono); font-size: 27px; font-weight: 700; margin-top: 6px; color: #fff; line-height: 1.15; word-break: break-word; }
-    .stat .value.small { font-size: 19px; }
-    .stat .note { font-size: 12px; color: var(--muted); margin-top: 5px; }
-    .stat .note b { color: #d9d2f7; font-weight: 600; }
-    .stat.supply { grid-column: span 2; }
-    .bar { height: 8px; border-radius: 999px; background: rgba(148, 141, 182, 0.16); margin: 10px 0 6px; overflow: hidden; }
-    .bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #22d3ee); transition: width 0.6s ease; box-shadow: 0 0 14px rgba(34, 211, 238, 0.5); }
-    .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .col { display: grid; gap: 16px; }
-    .block { border: 1px solid rgba(139, 92, 246, 0.14); background: var(--panel2); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
-    .block:last-child { margin-bottom: 0; }
-    .block.genesis { opacity: 0.8; }
-    .b-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .b-height { font-family: var(--mono); font-size: 16px; font-weight: 700; color: #fff; }
-    .b-height span { color: var(--violet); }
-    .b-meta { font-size: 12px; color: var(--muted); }
-    .b-meta b { color: var(--cyan); font-weight: 600; }
-    .hash-row { display: flex; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; align-items: baseline; }
-    .hash-row span { flex: 0 0 36px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
-    .hash-row code { font-family: var(--mono); color: #b9b1dc; word-break: break-all; font-size: 12px; }
-    .txs { margin-top: 9px; display: grid; gap: 5px; }
-    .tx { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; flex-wrap: wrap; color: #cdc6ea; }
-    .tx code { font-family: var(--mono); font-size: 12px; color: #9adbe8; }
-    .tx .arrow { color: var(--muted); }
-    .tag { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
-    .tag.cb { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
-    .tag.tx { background: rgba(52, 211, 153, 0.13); color: var(--green); }
-    .more { font-size: 12px; color: var(--muted); margin-top: 5px; }
-    .empty { color: var(--muted); font-size: 13px; padding: 8px 2px 2px; }
-    .miner { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px dashed rgba(148, 141, 182, 0.12); font-size: 12.5px; }
-    .miner:last-child { border-bottom: 0; }
-    .miner .rank { color: var(--violet); font-family: var(--mono); flex: 0 0 22px; }
-    .miner code { font-family: var(--mono); font-size: 12px; color: #9adbe8; flex: 1; word-break: break-all; }
-    .miner .amt { color: var(--amber); font-weight: 600; white-space: nowrap; }
-    .miner .sub { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
-    .logs { font-family: var(--mono); font-size: 11.5px; color: #a9a2c9; max-height: 240px; overflow-y: auto; display: grid; gap: 4px; }
-    .logs div { padding: 3px 0; border-bottom: 1px dashed rgba(148, 141, 182, 0.12); word-break: break-word; }
-    .logs div:last-child { border-bottom: 0; }
-    .rules { margin-top: 16px; }
-    .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 22px; }
-    .rule { display: flex; gap: 10px; font-size: 13.5px; color: #c9c3e4; }
-    .rule .ico { flex: 0 0 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(139, 92, 246, 0.14); color: var(--violet); font-size: 14px; }
-    .rule b { color: #fff; font-weight: 600; }
-    .rules-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
-    .rules-table th, .rules-table td { text-align: left; padding: 7px 8px; border-bottom: 1px dashed rgba(148, 141, 182, 0.18); }
-    .rules-table th { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
-    .rules-table td { color: #cdc6ea; }
-    .rules-table td.num { font-family: var(--mono); color: #fff; white-space: nowrap; }
-    .rules-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
-    footer { margin-top: 22px; text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-    footer b { color: #cdc6ea; font-weight: 600; }
-    @media (max-width: 980px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat.supply { grid-column: span 2; } .grid { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .wrap { padding: 18px 14px 30px; } .stats { grid-template-columns: 1fr; } .stat.supply { grid-column: span 1; } .rules-grid { grid-template-columns: 1fr; } .brand h1 { font-size: 24px; } }
-    .wallet-card { margin-bottom: 16px; border-color: rgba(34, 211, 238, 0.35); }
-    .wallet-help { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.5; }
-    .wallet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .wbtn { border: 1px solid rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.14); color: #e6e0ff; padding: 10px 15px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .wbtn:hover { background: rgba(139, 92, 246, 0.24); }
-    .wbtn.primary { border: 0; background: linear-gradient(100deg, #7c3aed, #0891b2); color: #fff; }
-    .wbtn.danger { border-color: rgba(244, 114, 182, 0.45); background: rgba(244, 114, 182, 0.12); color: #ffd0e8; }
-    .wbtn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .wbtn.small { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
-    .wallet-panel { margin-top: 12px; display: grid; gap: 10px; max-width: 560px; }
-    .wfield { display: grid; gap: 5px; }
-    .wfield label { font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
-    .winput { width: 100%; background: #0d0a1c; border: 1px solid rgba(139, 92, 246, 0.3); color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; outline: none; }
-    .winput:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12); }
-    textarea.winput { resize: vertical; min-height: 64px; font-family: var(--mono); font-size: 13px; line-height: 1.45; }
-    .strength { display: grid; gap: 5px; margin-top: 2px; }
-    .strength-bar { height: 8px; border-radius: 999px; background: rgba(148, 141, 182, 0.18); overflow: hidden; }
-    .strength-fill { height: 100%; width: 0; border-radius: 999px; background: #6b6587; transition: width 0.2s ease, background 0.2s ease; }
-    .strength-fill.weak { width: 33%; background: #ef4444; }
-    .strength-fill.medium { width: 66%; background: #fbbf24; }
-    .strength-fill.strong { width: 100%; background: #34d399; }
-    .strength-label { font-size: 12px; color: var(--muted); }
-    .strength-label.weak { color: #f87171; }
-    .strength-label.medium { color: #fbbf24; }
-    .strength-label.strong { color: #34d399; }
-    .wmsg { font-size: 13px; margin: 0; min-height: 18px; color: var(--muted); }
-    .wmsg.err { color: #f87171; }
-    .wmsg.ok { color: #34d399; }
-    .warn { border: 1px solid rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.1); color: #ffe6a8; border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 13px; line-height: 1.5; }
-    .warn b { color: #fff; }
-    .recovery-key { display: block; font-family: var(--mono); word-break: break-all; background: #0d0a1c; border: 1px dashed rgba(251, 191, 36, 0.45); border-radius: 10px; padding: 11px 12px; margin: 9px 0; color: #fff; font-size: 14px; letter-spacing: 0.04em; }
-    .wallet-dash { margin-top: 14px; display: grid; gap: 12px; }
-    .wallet-addr { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .wallet-addr code { font-family: var(--mono); font-size: 14px; color: #9adbe8; word-break: break-all; flex: 1; min-width: 220px; }
-    .balance-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .balance-box .bal { font-family: var(--mono); font-size: 30px; font-weight: 700; color: #fff; }
-    .balance-box .unit { color: var(--amber); font-weight: 700; }
-    .mine-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .mine-stats { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
-    .found-list { display: grid; gap: 6px; font-size: 12.5px; color: #cdc6ea; }
-    .found-list code { font-family: var(--mono); color: #9adbe8; word-break: break-all; }
-    @media (max-width: 560px) { .wallet-card { padding: 15px 14px; } .balance-box .bal { font-size: 25px; } }
-    [hidden] { display: none !important; }
+:root {
+  --bg: #05060e;
+  --panel: rgba(19, 20, 39, 0.78);
+  --panel-2: rgba(28, 30, 58, 0.62);
+  --border: rgba(139, 128, 255, 0.2);
+  --border-strong: rgba(139, 128, 255, 0.42);
+  --text: #f2f0ff;
+  --muted: #9894b8;
+  --violet: #a78bfa;
+  --cyan: #22d3ee;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --pink: #f472b6;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --radius: 22px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button, input, select, textarea { font-family: inherit; }
+button { touch-action: manipulation; }
+.bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(760px 520px at 8% -10%, rgba(124, 58, 237, 0.32), transparent 62%),
+    radial-gradient(680px 460px at 100% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(900px 620px at 50% 115%, rgba(244, 114, 182, 0.1), transparent 62%);
+}
+.bg::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(167, 139, 250, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 15%, transparent 72%);
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 42px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.logo { width: 46px; height: 46px; flex: 0 0 auto; filter: drop-shadow(0 0 16px rgba(139, 92, 246, 0.5)); }
+.brand h1 { margin: 0; font-size: 25px; letter-spacing: 0.2em; font-weight: 800; line-height: 1.05; background: linear-gradient(100deg, #ddd6fe 0%, #a78bfa 40%, #22d3ee 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; letter-spacing: 0.02em; }
+.net { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite; flex: 0 0 auto; }
+.dot.off { background: var(--red); box-shadow: 0 0 10px var(--red); animation: none; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pill { border: 1px solid var(--border); background: rgba(139, 92, 246, 0.12); color: #ddd4ff; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; letter-spacing: 0.03em; white-space: nowrap; }
+a.mine-link { border: 1px solid rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.1); color: #c4f5fc; padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.2s ease, transform 0.15s ease; }
+a.mine-link:hover { background: rgba(34, 211, 238, 0.2); }
+a.mine-link:active { transform: scale(0.97); }
+.card {
+  background: linear-gradient(160deg, rgba(24, 25, 48, 0.84), rgba(11, 12, 26, 0.78));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  animation: rise 0.45s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { padding: 14px 15px; position: relative; overflow: hidden; animation-delay: 0.03s; }
+.stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--violet), var(--cyan)); opacity: 0.85; }
+.stat .label { font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+.stat .value { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 5px; color: #fff; line-height: 1.15; word-break: break-word; }
+.stat .value.small { font-size: 17px; }
+.stat .note { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+.stat .note b { color: #d9d2f7; font-weight: 600; }
+.bar { height: 6px; border-radius: 999px; background: rgba(148, 141, 182, 0.16); margin: 8px 0 4px; overflow: hidden; }
+.bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #22d3ee); transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); box-shadow: 0 0 12px rgba(34, 211, 238, 0.45); }
+.wallet-card { margin-bottom: 14px; border-color: rgba(34, 211, 238, 0.28); padding: 18px; animation-delay: 0.08s; }
+.wallet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.wallet-head h2 { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: #c9bfee; }
+.wallet-help { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.55; }
+.wallet-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.wbtn {
+  border: 1px solid rgba(139, 128, 255, 0.32);
+  background: rgba(139, 92, 246, 0.11);
+  color: #ece7ff;
+  padding: 12px 16px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 46px;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease, opacity 0.2s ease;
+}
+.wbtn:hover { background: rgba(139, 92, 246, 0.2); border-color: var(--border-strong); }
+.wbtn:active { transform: scale(0.975); }
+.wbtn.primary { border: 0; background: linear-gradient(100deg, #7c3aed, #0891b2); color: #fff; box-shadow: 0 8px 24px rgba(91, 60, 220, 0.35); }
+.wbtn.primary:hover { filter: brightness(1.08); }
+.wbtn.ghost { background: transparent; border-color: rgba(148, 141, 182, 0.25); color: #cdc7e8; }
+.wbtn.danger { border-color: rgba(244, 114, 182, 0.4); background: rgba(244, 114, 182, 0.1); color: #ffd4ea; }
+.wbtn:disabled { opacity: 0.38; cursor: not-allowed; box-shadow: none; transform: none; }
+.wbtn.small { padding: 8px 12px; font-size: 12.5px; border-radius: 10px; min-height: 36px; }
+.wallet-panel { margin-top: 10px; display: grid; gap: 11px; max-width: 600px; }
+.wallet-panel h3 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+.wfield { display: grid; gap: 5px; }
+.wfield label { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.winput {
+  width: 100%; background: rgba(7, 8, 20, 0.78);
+  border: 1px solid rgba(139, 128, 255, 0.28);
+  color: var(--text); border-radius: 12px; padding: 12px 13px;
+  font-size: 16px; outline: none; min-height: 48px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.winput:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.13); background: rgba(8, 10, 26, 0.9); }
+textarea.winput { resize: vertical; min-height: 70px; font-family: var(--mono); font-size: 13px; line-height: 1.45; }
+select.winput { -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, #b7afd8 50%), linear-gradient(135deg, #b7afd8 50%, transparent 50%); background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 36px; font-family: var(--mono); font-size: 14px; }
+.strength { display: grid; gap: 5px; margin-top: 2px; }
+.strength-bar { height: 7px; border-radius: 999px; background: rgba(148, 141, 182, 0.17); overflow: hidden; }
+.strength-fill { height: 100%; width: 0; border-radius: 999px; background: #6b6587; transition: width 0.25s ease, background 0.25s ease; }
+.strength-fill.weak { width: 33%; background: #ef4444; }
+.strength-fill.medium { width: 66%; background: #fbbf24; }
+.strength-fill.strong { width: 100%; background: #34d399; }
+.strength-label { font-size: 12px; color: var(--muted); }
+.strength-label.weak { color: #f87171; }
+.strength-label.medium { color: #fbbf24; }
+.strength-label.strong { color: #34d399; }
+.wmsg { font-size: 13px; margin: 0; min-height: 18px; color: var(--muted); line-height: 1.5; }
+.wmsg.err { color: #fca5a5; }
+.wmsg.ok { color: #6ee7b7; }
+.warn { border: 1px solid rgba(251, 191, 36, 0.42); background: rgba(251, 191, 36, 0.09); color: #ffe9ad; border-radius: 14px; padding: 13px 14px; margin-top: 12px; font-size: 13px; line-height: 1.55; animation: rise 0.3s ease both; }
+.warn b { color: #fff; }
+.recovery-key { display: block; font-family: var(--mono); word-break: break-all; background: rgba(6, 7, 18, 0.85); border: 1px dashed rgba(251, 191, 36, 0.45); border-radius: 11px; padding: 11px 12px; margin: 9px 0; color: #fff; font-size: 14px; letter-spacing: 0.04em; line-height: 1.6; }
+.wallet-dash { margin-top: 8px; display: grid; gap: 14px; animation: rise 0.35s ease both; }
+.switch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.switch-row .wallet-select { flex: 1 1 220px; min-width: 0; font-size: 13.5px; }
+.balance-hero { background: linear-gradient(145deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.07)); border: 1px solid rgba(139, 128, 255, 0.22); border-radius: 18px; padding: 16px; }
+.balance-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.balance-box { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-top: 3px; }
+.balance-box .bal { font-family: var(--mono); font-size: clamp(36px, 11vw, 54px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; background: linear-gradient(110deg, #ffffff 0%, #d8ccff 58%, #8de9f5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; word-break: break-word; }
+.balance-box .unit { color: var(--amber); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; }
+.wallet-addr { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 9px; }
+.wallet-addr code { font-family: var(--mono); font-size: 12.5px; color: #a9e8f2; word-break: break-all; flex: 1 1 180px; min-width: 0; }
+.balance-note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.balance-note b { color: #e4ddff; font-weight: 600; }
+.quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.quick-actions .wbtn { padding: 12px 8px; font-size: 13.5px; }
+.send-panel { background: rgba(8, 9, 22, 0.5); border: 1px solid rgba(139, 128, 255, 0.18); border-radius: 16px; padding: 14px; max-width: none; margin-top: 0; }
+.send-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.send-result { background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.28); border-radius: 12px; padding: 11px 12px; font-size: 12.5px; color: #c9f7e4; word-break: break-word; line-height: 1.55; }
+.send-result code { font-family: var(--mono); color: #9adbe8; word-break: break-all; font-size: 12px; }
+.mine-box { background: rgba(8, 9, 22, 0.45); border: 1px solid rgba(139, 128, 255, 0.15); border-radius: 16px; padding: 13px 14px; display: grid; gap: 7px; }
+.mine-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mine-stats { font-size: 12px; color: #b9b2da; font-family: var(--mono); }
+.found-list { display: grid; gap: 6px; font-size: 12px; color: #cdc6ea; }
+.found-list code { font-family: var(--mono); color: #9adbe8; word-break: break-all; font-size: 11px; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+.col { display: grid; gap: 14px; }
+h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: #c9bfee; display: flex; align-items: center; gap: 8px; }
+.count { font-family: var(--mono); font-size: 11.5px; background: rgba(34, 211, 238, 0.12); color: var(--cyan); border-radius: 999px; padding: 1px 8px; letter-spacing: 0; }
+.block { border: 1px solid rgba(139, 128, 255, 0.13); background: rgba(28, 30, 58, 0.5); border-radius: 13px; padding: 11px 12px; margin-bottom: 9px; }
+.block:last-child { margin-bottom: 0; }
+.block.genesis { opacity: 0.75; }
+.b-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.b-height { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #fff; }
+.b-height span { color: var(--violet); }
+.b-meta { font-size: 11.5px; color: var(--muted); }
+.b-meta b { color: var(--cyan); font-weight: 600; }
+.hash-row { display: flex; gap: 7px; font-size: 11.5px; color: var(--muted); margin-top: 5px; align-items: baseline; }
+.hash-row span { flex: 0 0 32px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.hash-row code { font-family: var(--mono); color: #b9b1dc; word-break: break-all; font-size: 11.5px; }
+.txs { margin-top: 8px; display: grid; gap: 4px; }
+.tx { display: flex; align-items: baseline; gap: 6px; font-size: 12px; flex-wrap: wrap; color: #cdc6ea; }
+.tx code { font-family: var(--mono); font-size: 11.5px; color: #9adbe8; }
+.tx .arrow { color: var(--muted); }
+.tag { font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.tag.cb { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+.tag.tx { background: rgba(52, 211, 153, 0.13); color: var(--green); }
+.more { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.empty { color: var(--muted); font-size: 12.5px; padding: 6px 2px 2px; }
+.mempool-list { display: grid; gap: 8px; }
+[hidden] { display: none !important; }
+@media (min-width: 720px) {
+  .wrap { padding: 26px 22px 46px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stat { padding: 16px 17px; }
+  .stat .value { font-size: 25px; }
+  .wallet-card { padding: 22px; }
+  .balance-hero { padding: 20px; }
+  .grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; }
+  .wallet-panel { gap: 12px; }
+}
+@media (max-width: 420px) {
+  .brand h1 { font-size: 21px; }
+  .net { font-size: 11.5px; }
+  .stat .value { font-size: 19px; }
+  .quick-actions { grid-template-columns: 1fr; }
+  .wallet-actions .wbtn { flex: 1 1 auto; }
+  .logo { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
   </style>
 </head>
 <body>
@@ -139,9 +223,7 @@
         <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
             <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#c4b5fd" />
-              <stop offset="0.5" stop-color="#8b5cf6" />
-              <stop offset="1" stop-color="#22d3ee" />
+              <stop offset="0" stop-color="#c4b5fd" /><stop offset="0.5" stop-color="#8b5cf6" /><stop offset="1" stop-color="#22d3ee" />
             </linearGradient>
           </defs>
           <circle cx="32" cy="32" r="30" fill="url(#lg)" opacity="0.13" />
@@ -151,65 +233,75 @@
         </svg>
         <div>
           <h1>VORTEX</h1>
-          <p>открытая блокчейн-сеть · <b>VRTX</b> · в соцсетях <b>Torx (Торкс)</b></p>
+          <p>кошелёк, майнинг и переводы VRTX</p>
         </div>
       </div>
       <div class="net">
         <span class="dot" id="dot"></span>
         <span id="conn-text">подключение…</span>
         <span class="pill" id="net-title">Vortex</span>
-        <a class="mine-link" href="/mine">⛏ Майнинг в браузере</a>
+        <a class="mine-link" href="/mine">⛏ Майнер</a>
       </div>
     </header>
+
     <section class="stats">
       <div class="card stat">
         <div class="label">Высота цепи</div>
         <div class="value" id="st-height">—</div>
-        <div class="note" id="st-time">—</div>
+        <div class="note" id="st-time">цель блока 10 мин</div>
       </div>
-      <div class="card stat supply">
+      <div class="card stat">
         <div class="label">Выпущено монет</div>
-        <div class="value" id="st-minted">—</div>
+        <div class="value small" id="st-minted">—</div>
         <div class="bar"><div id="bar"></div></div>
-        <div class="note"><b id="st-pct">0%</b> от лимита <b id="st-max">—</b> VRTX · осталось <b id="st-remaining">—</b></div>
+        <div class="note">лимит <b id="st-max">—</b> VRTX · осталось <b id="st-remaining">—</b></div>
       </div>
       <div class="card stat">
         <div class="label">Награда за блок</div>
         <div class="value" id="st-reward">—</div>
-        <div class="note">каждый блок на <b>0,01%</b> меньше: 100 × 0,9999^(высота−1)</div>
+        <div class="note" id="st-reward-note">—</div>
       </div>
       <div class="card stat">
-        <div class="label">Сложность майнинга</div>
+        <div class="label">Сложность</div>
         <div class="value small" id="st-diff">—</div>
         <div class="note" id="st-zero">—</div>
       </div>
-      <div class="card stat">
-        <div class="label">Узлы-пиры</div>
-        <div class="value" id="st-peers">—</div>
-        <div class="note">P2P-порт <b id="st-p2p">—</b></div>
-      </div>
-      <div class="card stat">
-        <div class="label">Мемпул</div>
-        <div class="value" id="st-mempool">—</div>
-        <div class="note">транзакций ждут блок</div>
-      </div>
-      <div class="card stat">
-        <div class="label">Target вершины</div>
-        <div class="value small" id="st-target">—</div>
-        <div class="note">хеш блока должен быть меньше</div>
-      </div>
     </section>
+
     <section class="card wallet-card" id="walletCard">
-      <h2>Кошелёк Vortex <span class="pill" id="wallet-badge">не создан</span></h2>
+      <div class="wallet-head">
+        <h2>Кошелёк Vortex</h2>
+        <span class="pill" id="wallet-badge">не создан</span>
+      </div>
+
       <div id="wallet-start">
-        <p class="wallet-help">Кошелёк создаётся прямо в браузере телефона и хранится в этом браузере в зашифрованном виде. Его закрытые ключи не уходят на сервер.</p>
+        <p class="wallet-help">Кошелёк создаётся прямо в браузере и хранится только в этом устройстве в зашифрованном виде. Пароль и резервный ключ никуда не отправляются.</p>
         <div class="wallet-actions">
           <button type="button" class="wbtn primary" id="show-create">Создать кошелёк</button>
-          <button type="button" class="wbtn" id="show-restore">Восстановить по резервному ключу</button>
+          <button type="button" class="wbtn ghost" id="show-restore">Восстановить по резервному ключу</button>
+        </div>
+      </div>
+
+      <div id="wallet-locked" class="wallet-panel" hidden>
+        <p class="wallet-help">Выберите сохранённый кошелёк и введите его пароль. У каждого кошелька свой пароль и свой адрес.</p>
+        <div class="wfield" id="locked-pick-wrap">
+          <label for="wallet-select-locked">Ваши кошельки</label>
+          <select class="winput" id="wallet-select-locked"></select>
+        </div>
+        <div class="wfield">
+          <label for="unlock-pass">Пароль кошелька</label>
+          <input class="winput" id="unlock-pass" type="password" autocomplete="current-password" placeholder="Пароль" />
+        </div>
+        <p class="wmsg" id="unlock-msg"></p>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn primary" id="btn-unlock">Войти</button>
+          <button type="button" class="wbtn" id="show-create-locked">Создать новый кошелёк</button>
+          <button type="button" class="wbtn ghost" id="unlock-restore">Восстановить по ключу</button>
         </div>
       </div>
 
       <div id="wallet-create" class="wallet-panel" hidden>
+        <h3 id="create-title">Новый кошелёк</h3>
         <div class="wfield">
           <label for="create-pass">Пароль кошелька (минимум средняя сложность)</label>
           <input class="winput" id="create-pass" type="password" autocomplete="new-password" placeholder="Придумайте пароль" />
@@ -225,14 +317,15 @@
         <p class="wmsg" id="create-msg"></p>
         <div class="wallet-actions">
           <button type="button" class="wbtn primary" id="btn-create" disabled>Создать кошелёк</button>
-          <button type="button" class="wbtn" id="create-back">Назад</button>
+          <button type="button" class="wbtn ghost" id="create-back">Назад</button>
         </div>
       </div>
 
       <div id="wallet-restore" class="wallet-panel" hidden>
-        <p class="wallet-help">Вставьте резервный ключ, который был показан при создании кошелька. Задайте новый пароль — адрес и средства останутся те же.</p>
+        <h3>Восстановление кошелька</h3>
+        <p class="wallet-help">Вставьте резервный ключ из 64 hex-символов и задайте новый пароль. Адрес и средства останутся те же.</p>
         <div class="wfield">
-          <label for="restore-key">Резервный ключ (64 символа)</label>
+          <label for="restore-key">Резервный ключ</label>
           <textarea class="winput" id="restore-key" rows="2" autocomplete="off" spellcheck="false" placeholder="Вставьте резервный ключ"></textarea>
         </div>
         <div class="wfield">
@@ -250,104 +343,92 @@
         <p class="wmsg" id="restore-msg"></p>
         <div class="wallet-actions">
           <button type="button" class="wbtn primary" id="btn-restore" disabled>Восстановить кошелёк</button>
-          <button type="button" class="wbtn" id="restore-back">Назад</button>
-        </div>
-      </div>
-
-      <div id="wallet-locked" class="wallet-panel" hidden>
-        <p class="wallet-help">Кошелёк сохранён в этом браузере. Введите пароль, чтобы открыть адрес и баланс.</p>
-        <div class="wfield">
-          <label for="unlock-pass">Пароль кошелька</label>
-          <input class="winput" id="unlock-pass" type="password" autocomplete="current-password" placeholder="Пароль" />
-        </div>
-        <p class="wmsg" id="unlock-msg"></p>
-        <div class="wallet-actions">
-          <button type="button" class="wbtn primary" id="btn-unlock">Войти</button>
-          <button type="button" class="wbtn" id="unlock-restore">Восстановить по резервному ключу</button>
+          <button type="button" class="wbtn ghost" id="restore-back">Назад</button>
         </div>
       </div>
 
       <div id="wallet-recovery" class="warn" hidden>
-        <b>⚠ Сохраните резервный ключ сейчас.</b> Он показывает доступ к кошельку. Если забыть пароль, восстановить адрес и средства можно только этим ключом. Не отправляйте его никому и не храните в переписке.
+        <b>⚠ Сохраните резервный ключ сейчас.</b> Только он восстановит доступ к адресу и средствам, если вы забудете пароль. Никому не отправляйте ключ и не храните его в переписке.
         <code class="recovery-key" id="recovery-key"></code>
         <div class="wallet-actions">
           <button type="button" class="wbtn small" id="copy-recovery">Скопировать ключ</button>
-          <button type="button" class="wbtn small" id="recovery-done">Я сохранил ключ</button>
+          <button type="button" class="wbtn small primary" id="recovery-done">Я сохранил ключ</button>
         </div>
       </div>
 
       <div id="wallet-dash" class="wallet-dash" hidden>
-        <div class="wfield">
-          <label>Адрес для награды и переводов</label>
-          <div class="wallet-addr"><code id="wallet-address">—</code><button type="button" class="wbtn small" id="copy-address">Копировать</button></div>
+        <div class="switch-row">
+          <select class="winput wallet-select" id="wallet-select" aria-label="Переключить кошелёк"></select>
+          <button type="button" class="wbtn small" id="show-create-dash">+ Создать новый кошелёк</button>
         </div>
-        <div class="balance-box">
-          <span class="bal" id="wallet-balance">—</span><span class="unit">VRTX</span>
-          <button type="button" class="wbtn small" id="refresh-balance">Обновить</button>
+        <p class="wmsg ok" id="wallet-notice" hidden></p>
+
+        <div class="balance-hero">
+          <div class="balance-label">Баланс</div>
+          <div class="balance-box">
+            <span class="bal" id="wallet-balance">—</span><span class="unit">VRTX</span>
+          </div>
+          <div class="wallet-addr">
+            <code id="wallet-address">—</code>
+            <button type="button" class="wbtn small" id="copy-address">Копировать</button>
+            <button type="button" class="wbtn small ghost" id="refresh-balance">Обновить</button>
+          </div>
+          <div class="balance-note" id="balance-note"></div>
         </div>
-        <div class="wfield">
-          <label>Майнинг на этот кошелёк</label>
+
+        <div class="quick-actions">
+          <button type="button" class="wbtn primary" id="btn-send-toggle">Отправить</button>
+          <button type="button" class="wbtn" id="btn-mine">Начать майнинг</button>
+          <button type="button" class="wbtn ghost" id="btn-lock">Заблокировать</button>
+        </div>
+
+        <div id="wallet-send" class="wallet-panel send-panel" hidden>
+          <h3>Перевод VRTX</h3>
+          <div class="wfield">
+            <label for="send-to">Адрес получателя</label>
+            <input class="winput" id="send-to" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="V…" />
+          </div>
+          <div class="wfield">
+            <label for="send-amount">Сумма, VRTX</label>
+            <input class="winput" id="send-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="1" />
+          </div>
+          <div class="send-hint" id="send-fee-hint">Комиссия сети 0,0001 VRTX · можно отправить любую сумму больше нуля, до 8 знаков после запятой.</div>
+          <div class="wfield">
+            <label for="send-pass">Пароль кошелька для подписи</label>
+            <input class="winput" id="send-pass" type="password" autocomplete="current-password" placeholder="Пароль" />
+          </div>
+          <p class="wmsg" id="send-msg"></p>
+          <div class="wallet-actions">
+            <button type="button" class="wbtn primary" id="btn-send">Подписать и отправить</button>
+            <button type="button" class="wbtn ghost" id="send-cancel">Закрыть</button>
+          </div>
+          <div class="send-result" id="send-result" hidden></div>
+        </div>
+
+        <div class="mine-box">
           <div class="mine-row">
-            <button type="button" class="wbtn primary" id="btn-mine">Начать майнинг</button>
             <span class="mine-stats" id="mine-rate">—</span>
           </div>
-          <p class="wmsg" id="mine-state">Майнинг наградит этот адрес. Нажмите кнопку, чтобы начать.</p>
+          <p class="wmsg" id="mine-state">Майнинг наградит этот адрес. Награда за блок приходит после подтверждения.</p>
           <div class="found-list" id="mine-found"></div>
-        </div>
-        <div class="wallet-actions">
-          <button type="button" class="wbtn" id="btn-lock">Заблокировать</button>
         </div>
       </div>
     </section>
 
     <section class="grid">
       <div class="card">
-        <h2>Последние блоки <span class="count" id="blocks-count">0</span></h2>
+        <h2 class="sec">Последние блоки <span class="count" id="blocks-count">0</span></h2>
         <div id="blocks"><div class="empty">Загрузка…</div></div>
       </div>
       <div class="col">
         <div class="card">
-          <h2>Мемпул <span class="count" id="mp-count">0</span></h2>
+          <h2 class="sec">Мемпул <span class="count" id="mp-count">0</span></h2>
           <div id="mempool"><div class="empty">Загрузка…</div></div>
         </div>
-        <div class="card">
-          <h2>Кто зарабатывает <span class="count" id="miners-count">0</span></h2>
-          <div id="miners"><div class="empty">Загрузка…</div></div>
-          <div class="empty" style="padding-top:8px">Адреса и награды майнеров видны всем — так устроен блокчейн. Закрытые ключи кошельков и пароли никому не видны.</div>
-        </div>
-        <div class="card">
-          <h2>Журнал узла</h2>
-          <div class="logs" id="logs"><div>—</div></div>
-        </div>
       </div>
     </section>
-    <section class="card rules">
-      <h2>Правила сети</h2>
-      <div class="rules-grid">
-        <div class="rule"><div class="ico">✦</div><div><b>Название.</b> Монета — <b>Vortex</b>, коротко в тикере — <b>VRTX</b>, ник в соцсетях — <b>Torx (Торкс)</b>.</div></div>
-        <div class="rule"><div class="ico">◈</div><div><b>Выпуск — своя формула, не как в Биткоине.</b> Лимит 1 000 000 VRTX. Награда первого блока — 100 VRTX, каждый следующий блок на 0,01% меньше: <b>R(h) = floor(100 × 0,9999^(h−1))</b>. Сумма всех наград сходится к 1 000 000 VRTX.</div></div>
-        <div class="rule"><div class="ico">⚒</div><div><b>Сложность только вверх.</b> Каждый новый блок сложнее предыдущего на <b>0,0001%</b> и никогда не легче. Число-цель (target) уменьшается в 1 000 000 / 1 000 001 раз за блок.</div></div>
-        <div class="rule"><div class="ico">✎</div><div><b>Защита переводов — своя.</b> Подпись ECDSA (secp256k1) включает имя сети и «якорь» — высоту цепи при подписи. Узел принимает перевод только 120 блоков; комиссия не меньше 0,0001 VRTX. Старую подпись нельзя повторить или перенести в другую сеть.</div></div>
-        <div class="rule"><div class="ico">⛓</div><div><b>Одинаковые правила для всех.</b> ПК и телефон майнят в одном узле: одна цепь, одинаковые блоки, награды и проверки. Один выход нельзя потратить дважды.</div></div>
-      </div>
-      <table class="rules-table">
-        <tr><th>Год</th><th>Сложность (к старту)</th><th>Блок на телефоне</th><th>Блок на ПК</th></tr>
-        <tr><td>Старт</td><td class="num">×1</td><td>21 с</td><td>0,5 с</td></tr>
-        <tr><td>1-й</td><td class="num">×1,69</td><td>36 с</td><td>0,9 с</td></tr>
-        <tr><td>2-й</td><td class="num">×2,86</td><td>1,0 мин</td><td>1,5 с</td></tr>
-        <tr><td>3-й</td><td class="num">×4,84</td><td>1,7 мин</td><td>2,5 с</td></tr>
-        <tr><td>5-й</td><td class="num">×13,9</td><td>4,8 мин</td><td>7 с</td></tr>
-        <tr><td>10-й</td><td class="num">×192</td><td>1,1 ч</td><td>1,7 мин</td></tr>
-        <tr><td>15-й</td><td class="num">×2 654</td><td>15,5 ч</td><td>23 мин</td></tr>
-        <tr><td>20-й</td><td class="num">×36 754</td><td>8,9 сут</td><td>5,4 ч</td></tr>
-      </table>
-      <div class="rules-note">Таблица примерная: телефон ≈ 50 000 хешей/с, ПК ≈ 2 000 000 хешей/с, старт — 20 нулевых бит (≈ 1 048 576 хешей на блок), в год ≈ 525 600 блоков (около 1 блока в минуту). Первые годы телефон майнит нормально; потом блок на телефоне идёт часы и сутки, а ПК ещё находит его за минуты. Точное время зависит от устройств и от того, как быстро растёт высота: при быстрых блоках сложность растёт быстрее.</div>
-    </section>
-    <footer>
-      <b>Vortex (VRTX)</b> — самостоятельная блокчейн-сеть: свои узлы, майнинг и подписи. В соцсетях — <b>Torx (Торкс)</b>.<br />
-      У монеты пока нет бирж и рыночной цены: ценность появится, только если сеть признают люди.
-    </footer>
   </div>
+
   <script>
     (function () {
       "use strict";
@@ -357,19 +438,95 @@
       var fmt = function (vorts) { vorts = Number(vorts) || 0; var neg = vorts < 0; vorts = Math.abs(vorts); var whole = Math.floor(vorts / U); var frac = String(vorts % U).padStart(8, "0").replace(/0+$/, ""); var w = whole.toLocaleString("ru-RU"); return (neg ? "−" : "") + w + (frac ? "," + frac : ""); };
       var short = function (s, a, b) { s = String(s || ""); a = a || 10; b = b || 8; return s.length <= a + b + 1 ? s : s.slice(0, a) + "…" + s.slice(-b); };
       var ago = function (ts) { var d = Math.max(0, Math.floor(Date.now() / 1000 - ts)); if (d < 60) return d + " с назад"; if (d < 3600) return Math.floor(d / 60) + " мин назад"; if (d < 86400) return Math.floor(d / 3600) + " ч назад"; return Math.floor(d / 86400) + " дн назад"; };
-      var clock = function (ts) { return new Date(ts * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+      var clock = function (ts) { return new Date(ts * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
       function setConn(ok, text) { $("dot").className = ok ? "dot" : "dot off"; $("conn-text").textContent = text; }
-      function renderStatus(s) { $("net-title").textContent = s.title || s.network; $("st-height").textContent = s.height; $("st-time").textContent = "вершина " + ago(s.tipTimestamp); $("st-minted").textContent = fmt(s.minted) + " VRTX"; $("st-max").textContent = fmt(s.maxSupply); $("st-remaining").textContent = fmt(s.remaining); $("st-reward").textContent = fmt(s.rewardNext) + " VRTX"; var pct = s.maxSupply ? (s.minted / s.maxSupply) * 100 : 0; $("bar").style.width = Math.max(0.6, Math.min(100, pct)).toFixed(5) + "%"; $("st-pct").textContent = pct > 0 && pct < 0.0001 ? "< 0,0001%" : pct.toFixed(4).replace(".", ",") + "%"; $("st-diff").textContent = "×" + (s.difficulty >= 100 ? s.difficulty.toFixed(1).replace(".", ",") : parseFloat(Number(s.difficulty).toFixed(6)).toString().replace(".", ",")); $("st-zero").textContent = s.zeroBits + " нулевых бит в начале target"; $("st-peers").textContent = s.peers; $("st-p2p").textContent = s.p2pPort; $("st-mempool").textContent = s.mempool; $("st-target").textContent = short(s.nextTarget, 10, 8); $("logs").innerHTML = (s.logs && s.logs.length ? s.logs : ["журнал пуст"]).map(function (l) { return "<div>" + esc(l) + "</div>"; }).join(""); var logs = $("logs"); logs.scrollTop = logs.scrollHeight; }
-      function txLine(tx) { var outs = tx.outputs || []; var first = outs[0]; var tail = outs.length > 1 ? " + сдача" : ""; if (!first) return ""; if (tx.coinbase) { return '<div class="tx"><span class="tag cb">награда</span><span>' + esc(fmt(tx.value)) + " VRTX</span>" + '<span class="arrow">→</span><code>' + esc(short(first.address, 12, 8)) + "</code></div>"; } return '<div class="tx"><span class="tag tx">перевод</span><span>' + esc(fmt(first.value)) + " VRTX</span>" + '<span class="arrow">→</span><code>' + esc(short(first.address, 12, 8)) + "</code>" + esc(tail) + "</div>"; }
-      function renderBlocks(data) { var blocks = data.blocks || []; $("blocks-count").textContent = blocks.length; if (!blocks.length) { $("blocks").innerHTML = '<div class="empty">Блоков пока нет.</div>'; return; } $("blocks").innerHTML = blocks.map(function (b) { var isGenesis = b.height === 0; var head = '<div class="b-head">' + '<div class="b-height"><span>#</span>' + b.height + (isGenesis ? ' <span style="font-size:11px;color:#948db6">· генезис</span>' : "") + "</div>" + '<div class="b-meta">' + esc(clock(b.timestamp)) + " · " + esc(ago(b.timestamp)) + (isGenesis ? "" : " · <b>" + esc(fmt(b.coinbaseValue)) + " VRTX</b> майнеру · транз.: " + b.txCount) + "</div></div>"; var hash = '<div class="hash-row"><span>хеш</span><code>' + esc(b.hash) + "</code></div>" + '<div class="hash-row"><span>пред.</span><code>' + esc(isGenesis ? "—" : short(b.prevHash, 24, 12)) + "</code></div>"; var txs = ""; if (isGenesis) { txs = '<div class="more">Первый блок сети. Транзакций и награды нет.</div>'; } else { var shown = b.txs.slice(0, 4); txs = '<div class="txs">' + shown.map(txLine).join("") + "</div>"; if (b.txs.length > shown.length) txs += '<div class="more">и ещё ' + (b.txs.length - shown.length) + " транзакций…</div>"; } return '<div class="block' + (isGenesis ? " genesis" : "") + '">' + head + hash + txs + "</div>"; }).join(""); }
-      function renderMempool(data) { var txs = data.txs || []; $("mp-count").textContent = txs.length; if (!txs.length) { $("mempool").innerHTML = '<div class="empty">Очередь пуста. Новые переводы появятся здесь и попадут в следующий блок.</div>'; return; } $("mempool").innerHTML = txs.slice(0, 8).map(function (t) { var first = (t.outputs || [])[0]; return '<div class="tx" style="margin-bottom:7px">' + '<span class="tag tx">подписана</span>' + '<span>' + esc(fmt(first ? first.value : t.value)) + " VRTX</span>" + '<span class="arrow">→</span><code>' + esc(first ? short(first.address, 10, 6) : "—") + "</code>" + '<div style="flex-basis:100%;font-size:11.5px;color:#948db6">комиссия ' + esc(fmt(t.fee)) + " VRTX · входов: " + t.inputCount + " · txid " + esc(short(t.txid, 12, 8)) + "</div>" + "</div>"; }).join("") + (txs.length > 8 ? '<div class="more">и ещё ' + (txs.length - 8) + "…</div>" : ""); }
-      function renderMiners(data) { var miners = (data && data.miners) || []; $("miners-count").textContent = miners.length; if (!miners.length) { $("miners").innerHTML = '<div class="empty">Пока никто не нашёл блок. Первый майнер появится здесь.</div>'; return; } $("miners").innerHTML = miners.slice(0, 12).map(function (m, i) { return '<div class="miner"><span class="rank">' + (i + 1) + '.</span><code title="' + esc(m.address) + '">' + esc(m.address) + '</code>' + '<span class="amt">' + esc(fmt(m.total)) + ' VRTX</span>' + '<div class="sub">блоков: ' + m.blocks + ' · последний блок #' + m.lastHeight + '</div></div>'; }).join("") + (miners.length > 12 ? '<div class="more">и ещё ' + (miners.length - 12) + " майнеров…</div>" : ""); }
+      function fmtDiff(v) { v = Number(v) || 0; return "×" + (v >= 100 ? v.toFixed(1) : parseFloat(v.toFixed(6))).toString().replace(".", ","); }
+      function renderStatus(s) {
+        $("net-title").textContent = s.title || s.network;
+        $("st-height").textContent = s.height;
+        $("st-time").textContent = "вершина " + ago(s.tipTimestamp) + " · цель блока 10 мин";
+        $("st-minted").textContent = fmt(s.minted) + " VRTX";
+        $("st-max").textContent = fmt(s.maxSupply);
+        $("st-remaining").textContent = fmt(s.remaining);
+        var pct = s.maxSupply ? (s.minted / s.maxSupply) * 100 : 0;
+        $("bar").style.width = Math.max(0.6, Math.min(100, pct)).toFixed(5) + "%";
+        var reward, rewardNote;
+        if (s.rulesForkHeight) {
+          var fork = s.rulesForkHeight;
+          var interval = s.halvingInterval || 2160000;
+          if (s.newRulesActive) {
+            reward = fmt(s.rewardNext) + " VRTX";
+            var nextHalving = fork + (Math.floor((s.height + 1 - fork) / interval) + 1) * interval;
+            var left = Math.max(0, nextHalving - (s.height + 1));
+            rewardNote = "новые правила · вдвое меньше через <b>" + left.toLocaleString("ru-RU") + "</b> блоков";
+          } else {
+            reward = fmt(s.newInitialReward || 625000000) + " VRTX";
+            rewardNote = "с блока <b>#" + fork + "</b> · каждые 2 160 000 блоков вдвое меньше · сейчас старые правила: " + fmt(s.rewardNext);
+          }
+        } else {
+          reward = fmt(s.rewardNext) + " VRTX";
+          rewardNote = "награда следующего блока";
+        }
+        $("st-reward").textContent = reward;
+        $("st-reward-note").innerHTML = rewardNote;
+        $("st-diff").textContent = fmtDiff(s.difficulty);
+        $("st-zero").innerHTML = "<b>" + s.zeroBits + "</b> нулевых бит · цель 10 мин · пересчёт каждые <b>" + (s.retargetInterval || 2016) + "</b> блоков";
+      }
+      function txLine(tx) {
+        var outs = tx.outputs || []; var first = outs[0]; var tail = outs.length > 1 ? " + сдача" : "";
+        if (!first) return "";
+        if (tx.coinbase) return '<div class="tx"><span class="tag cb">награда</span><span>' + esc(fmt(tx.value)) + " VRTX</span><span class=\"arrow\">→</span><code>" + esc(short(first.address, 12, 8)) + "</code></div>";
+        return '<div class="tx"><span class="tag tx">перевод</span><span>' + esc(fmt(first.value)) + " VRTX</span><span class=\"arrow\">→</span><code>" + esc(short(first.address, 12, 8)) + "</code>" + esc(tail) + "</div>";
+      }
+      function renderBlocks(data) {
+        var blocks = data.blocks || []; $("blocks-count").textContent = blocks.length;
+        if (!blocks.length) { $("blocks").innerHTML = '<div class="empty">Блоков пока нет.</div>'; return; }
+        $("blocks").innerHTML = blocks.map(function (b) {
+          var isGenesis = b.height === 0;
+          var head = '<div class="b-head"><div class="b-height"><span>#</span>' + b.height + (isGenesis ? ' <span style="font-size:10px;color:#9894b8">· генезис</span>' : "") + "</div>" +
+            '<div class="b-meta">' + esc(clock(b.timestamp)) + " · " + esc(ago(b.timestamp)) + (isGenesis ? "" : " · <b>" + esc(fmt(b.coinbaseValue)) + " VRTX</b> · транз.: " + b.txCount) + "</div></div>";
+          var hash = '<div class="hash-row"><span>хеш</span><code>' + esc(b.hash) + "</code></div>" +
+            '<div class="hash-row"><span>пред.</span><code>' + esc(isGenesis ? "—" : short(b.prevHash, 24, 12)) + "</code></div>";
+          var txs = "";
+          if (isGenesis) txs = '<div class="more">Первый блок сети. Награды нет.</div>';
+          else {
+            var shown = b.txs.slice(0, 3);
+            txs = '<div class="txs">' + shown.map(txLine).join("") + "</div>";
+            if (b.txs.length > shown.length) txs += '<div class="more">и ещё ' + (b.txs.length - shown.length) + " транз.</div>";
+          }
+          return '<div class="block' + (isGenesis ? " genesis" : "") + '">' + head + hash + txs + "</div>";
+        }).join("");
+      }
+      function renderMempool(data) {
+        var txs = data.txs || []; $("mp-count").textContent = txs.length;
+        if (!txs.length) { $("mempool").innerHTML = '<div class="empty">Очередь пуста. Новые переводы появятся здесь и попадут в следующий блок.</div>'; return; }
+        $("mempool").innerHTML = '<div class="mempool-list">' + txs.slice(0, 6).map(function (t) {
+          var first = (t.outputs || [])[0];
+          return '<div class="tx" style="margin:0">' +
+            '<span class="tag tx">подписана</span><span>' + esc(fmt(first ? first.value : t.value)) + " VRTX</span>" +
+            '<span class="arrow">→</span><code>' + esc(first ? short(first.address, 10, 6) : "—") + "</code>" +
+            '<div style="flex-basis:100%;font-size:11px;color:#9894b8">комиссия ' + esc(fmt(t.fee)) + " VRTX · txid " + esc(short(t.txid, 12, 8)) + "</div></div>";
+        }).join("") + "</div>" + (txs.length > 6 ? '<div class="more">и ещё ' + (txs.length - 6) + "…</div>" : "");
+      }
       var busy = false;
-      function refresh() { if (busy) return; busy = true; Promise.all([ fetch("/api/status", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/blocks?limit=10", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/mempool", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/miners", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }) ]).then(function (res) { renderStatus(res[0]); renderBlocks(res[1]); renderMempool(res[2]); renderMiners(res[3]); setConn(true, "на связи · обновлено " + new Date().toLocaleTimeString("ru-RU")); }).catch(function (e) { setConn(false, "нет связи с узлом"); console.error("Vortex:", e); }).finally(function () { busy = false; }); }
-      refresh(); setInterval(refresh, 2000);
+      function refresh() {
+        if (busy) return; busy = true;
+        Promise.all([
+          fetch("/api/status", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+          fetch("/api/blocks?limit=8", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+          fetch("/api/mempool", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        ]).then(function (res) {
+          renderStatus(res[0]); renderBlocks(res[1]); renderMempool(res[2]);
+          setConn(true, "на связи · " + new Date().toLocaleTimeString("ru-RU"));
+        }).catch(function (e) { setConn(false, "нет связи с узлом"); console.error("Vortex:", e); })
+        .finally(function () { busy = false; });
+      }
+      refresh(); setInterval(refresh, 2500);
     })();
+
   </script>
   <script>
+
   (function () {
     "use strict";
     var $ = function (id) { return document.getElementById(id); };
@@ -543,21 +700,84 @@
     function readStored() { try { var raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
     function saveStored(w) { localStorage.setItem(LS_KEY, JSON.stringify(w)); }
 
-    /* ===================== UI кошелька ===================== */
-    var state = { address: null, pubKey: null, privKey: null, busy: false };
+        /* ===================== Хранилище нескольких кошельков ===================== */
+    var LS_WALLETS = "vortex.wallets.v2";
+    var state = {
+      wallets: [], active: null, address: null, pubKey: null, privKey: null,
+      busy: false, unlocked: new Map(), returnView: "start",
+      lastUtxos: [], lastInfo: null, lastMature: 0, lastImmature: 0
+    };
     var mining = { running: false, workers: [], attempt: null, total: 0, workerHashes: [], lastAt: 0, lastTotal: 0, timer: null, found: [] };
+    var workerUrl = null;
+
+    function readWalletsStore() {
+      try {
+        var raw = localStorage.getItem(LS_WALLETS);
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && Array.isArray(d.wallets)) return d;
+        }
+      } catch (e) { }
+      try {
+        var legacy = localStorage.getItem("vortex.wallet.v1");
+        if (legacy) {
+          var l = JSON.parse(legacy);
+          if (l && l.address && l.data) {
+            var migrated = { version: 2, active: l.address, wallets: [{ address: l.address, pubKey: l.pubKey || null, createdAt: new Date().toISOString(), kdf: l.kdf, iterations: l.iterations, salt: l.salt, iv: l.iv, cipher: l.cipher, data: l.data }] };
+            localStorage.setItem(LS_WALLETS, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) { }
+      return { version: 2, active: null, wallets: [] };
+    }
+    function persistWallets() {
+      localStorage.setItem(LS_WALLETS, JSON.stringify({ version: 2, active: state.active, wallets: state.wallets }));
+    }
+    function loadWallets() {
+      var store = readWalletsStore();
+      state.wallets = (store.wallets || []).filter(function (w) { return w && typeof w.address === "string" && w.data && w.salt; });
+      state.active = state.wallets.some(function (w) { return w.address === store.active; }) ? store.active : (state.wallets[0] ? state.wallets[0].address : null);
+      if (state.active) { try { persistWallets(); } catch (e) { } }
+    }
+    function findWallet(addr) { for (var i = 0; i < state.wallets.length; i++) if (state.wallets[i].address === addr) return state.wallets[i]; return null; }
+    function shortAddr(a) { a = String(a || ""); return a.length > 20 ? a.slice(0, 9) + "…" + a.slice(-7) : a; }
+
     function show(id, on) { $(id).hidden = !on; }
-    function setMsg(id, text, cls) { var el = $(id); el.textContent = text || ""; el.className = "wmsg" + (cls ? " " + cls : ""); }
+    function setMsg(id, text, cls) { var el = $(id); if (!el) return; el.textContent = text || ""; el.className = "wmsg" + (cls ? " " + cls : ""); }
+    function setNotice(text, cls) { var el = $("wallet-notice"); if (!el) return; el.textContent = text || ""; el.className = "wmsg " + (cls || "ok"); el.hidden = !text; }
     function fmtCoins(vorts) {
-      vorts = Number(vorts) || 0; var whole = Math.floor(vorts / U); var frac = String(vorts % U).padStart(8, "0").replace(/0+$/, "");
-      return whole.toLocaleString("ru-RU") + (frac ? "," + frac : "");
+      vorts = Number(vorts) || 0; var neg = vorts < 0; vorts = Math.abs(vorts);
+      var whole = Math.floor(vorts / U), frac = String(vorts % U).padStart(8, "0").replace(/0+$/, "");
+      return (neg ? "−" : "") + whole.toLocaleString("ru-RU") + (frac ? "," + frac : "");
+    }
+    function todayISO() { return new Date().toISOString(); }
+    function updateBadge() {
+      $("wallet-badge").textContent = state.wallets.length ? ("кошельков: " + state.wallets.length) : "не создан";
+    }
+    function fillSelect(sel, selected) {
+      sel.innerHTML = "";
+      state.wallets.forEach(function (w) {
+        var o = document.createElement("option");
+        o.value = w.address;
+        o.textContent = shortAddr(w.address) + (w.address === state.active ? " · активный" : "");
+        sel.appendChild(o);
+      });
+      if (selected && state.wallets.some(function (w) { return w.address === selected; })) sel.value = selected;
+    }
+    function updateSelectors() {
+      var lockedSel = $("wallet-select-locked"), dashSel = $("wallet-select");
+      fillSelect(lockedSel, state.active);
+      fillSelect(dashSel, state.address || state.active);
+      $("locked-pick-wrap").hidden = state.wallets.length < 2;
+      updateBadge();
     }
     function currentViewShow(which) {
       show("wallet-start", which === "start");
       show("wallet-create", which === "create");
       show("wallet-restore", which === "restore");
       show("wallet-locked", which === "locked");
-      if (which !== "dash") { show("wallet-dash", false); }
+      if (which !== "dash") show("wallet-dash", false);
     }
     function updateStrength(pw, fillId, labelId) {
       var res = evalPassword(pw);
@@ -568,75 +788,289 @@
       return res;
     }
     function refreshCreateButton() {
-      var res = evalPassword($("create-pass").value);
-      var ok = res.ok && $("create-pass2").value === $("create-pass").value && $("create-pass").value.length > 0 && !state.busy;
+      var pw = $("create-pass").value;
+      var ok = evalPassword(pw).ok && $("create-pass2").value === pw && pw.length > 0 && !state.busy;
       $("btn-create").disabled = !ok;
     }
     function refreshRestoreButton() {
-      var res = evalPassword($("restore-pass").value);
-      var ok = res.ok && $("restore-pass2").value === $("restore-pass").value && $("restore-pass").value.length > 0 && !state.busy;
+      var pw = $("restore-pass").value;
+      var ok = evalPassword(pw).ok && $("restore-pass2").value === pw && pw.length > 0 && !state.busy;
       $("btn-restore").disabled = !ok;
     }
     function normalizeRecoveryKey(text) { return String(text || "").toLowerCase().replace(/[^0-9a-f]/g, ""); }
-    function showDashboard() {
-      currentViewShow("dash");
-      show("wallet-dash", true);
-      $("wallet-address").textContent = state.address;
-      $("wallet-badge").textContent = "сохранён";
-      refreshBalance();
+    function resetCreateForm() {
+      $("create-pass").value = ""; $("create-pass2").value = "";
+      updateStrength("", "create-strength-fill", "create-strength-label");
+      setMsg("create-msg", ""); refreshCreateButton();
+    }
+    function resetRestoreForm() {
+      $("restore-key").value = ""; $("restore-pass").value = ""; $("restore-pass2").value = "";
+      updateStrength("", "restore-strength-fill", "restore-strength-label");
+      setMsg("restore-msg", ""); refreshRestoreButton();
+    }
+    function openCreate() {
+      state.returnView = state.address ? "dash" : (state.wallets.length ? "locked" : "start");
+      show("wallet-recovery", false);
+      currentViewShow("create");
+      $("create-title").textContent = state.wallets.length ? "Новый кошелёк" : "Создать кошелёк";
+      resetCreateForm();
+      try { $("create-pass").focus(); } catch (e) { }
+    }
+    function openRestore() {
+      state.returnView = state.address ? "dash" : (state.wallets.length ? "locked" : "start");
+      show("wallet-recovery", false);
+      currentViewShow("restore");
+      resetRestoreForm();
+      try { $("restore-key").focus(); } catch (e) { }
+    }
+    function showLocked() {
+      stopMining();
+      state.address = null; state.privKey = null; state.pubKey = null;
+      show("wallet-recovery", false);
+      if (!state.wallets.some(function (w) { return w.address === state.active; })) state.active = state.wallets[0] ? state.wallets[0].address : null;
+      currentViewShow("locked");
+      updateSelectors();
+      $("unlock-pass").value = ""; setMsg("unlock-msg", "");
+      setNotice("");
     }
     function showRecoveryKey(privHex) {
       $("recovery-key").textContent = privHex.replace(/(.{8})/g, "$1 ").trim();
       show("wallet-recovery", true);
     }
-    function readOnlyAddress() { return state.address; }
+    function showDashboard() {
+      currentViewShow("dash");
+      show("wallet-dash", true);
+      state.active = state.address;
+      persistWallets();
+      updateSelectors();
+      $("wallet-select").value = state.address;
+      $("wallet-address").textContent = state.address;
+      $("mine-state").textContent = mining.running ? $("mine-state").textContent : "Майнинг наградит этот адрес. Награда за блок приходит после подтверждения.";
+      refreshBalance();
+    }
+    function activateWallet(addr, priv, pub) {
+      state.address = addr; state.privKey = priv; state.pubKey = pub; state.active = addr;
+      state.unlocked.set(addr, { privKey: priv, pubKey: pub });
+      persistWallets();
+    }
+    function switchTo(addr) {
+      if (!addr || addr === state.address) return;
+      var wasDash = !$("wallet-dash").hidden;
+      stopMining();
+      state.active = addr;
+      populateActivePersistence();
+      if (state.unlocked.has(addr)) {
+        var u = state.unlocked.get(addr);
+        state.address = addr; state.privKey = u.privKey; state.pubKey = u.pubKey;
+        show("wallet-recovery", false);
+        showDashboard();
+        setNotice("Открыт кошелёк " + shortAddr(addr) + ".", "ok");
+      } else {
+        showLocked();
+        if (wasDash) setMsg("unlock-msg", "Введите пароль кошелька " + shortAddr(addr) + ".");
+        $("wallet-select-locked").value = addr;
+      }
+    }
+    function populateActivePersistence() { try { persistWallets(); } catch (e) { } }
+
     function rpc(method, params) {
       return fetch("/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: method, params: params || [] }) })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || "ошибка узла"); return d.result; });
     }
+
+    /* ===================== Баланс и переводы ===================== */
+    function txId(tx) {
+      var body = { version: tx.version };
+      if (typeof tx.anchor === "number") body.anchor = tx.anchor;
+      body.inputs = tx.inputs.map(function (i) { var o = { txid: i.txid, vout: i.vout }; if (typeof i.coinbase === "string") o.coinbase = i.coinbase; if (typeof i.pubKey === "string") o.pubKey = i.pubKey; if (typeof i.signature === "string") o.signature = i.signature; return o; });
+      body.outputs = tx.outputs.map(function (o) { return { address: o.address, value: o.value }; });
+      body.locktime = tx.locktime;
+      return sha256dHex(textBytes(JSON.stringify(body)));
+    }
+    function merkleRoot(ids) {
+      var level = ids.slice();
+      while (level.length > 1) {
+        var next = [];
+        for (var i = 0; i < level.length; i += 2) {
+          var a = level[i], b = level[i + 1] === undefined ? level[i] : level[i + 1];
+          next.push(sha256dHex(hexToBytes(a + b)));
+        }
+        level = next;
+      }
+      return level[0];
+    }
+    function sighash(tx) {
+      return sha256dHex(textBytes(JSON.stringify({
+        version: tx.version, network: "main", anchor: tx.anchor, locktime: tx.locktime,
+        inputs: tx.inputs.map(function (i) { return { txid: i.txid, vout: i.vout }; }),
+        outputs: tx.outputs.map(function (o) { return { address: o.address, value: o.value }; })
+      })));
+    }
+    function parseCoinsText(text) {
+      var s = String(text || "").trim().replace(/\s+/g, "").replace(",", ".");
+      var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(s);
+      if (!m) return null;
+      var whole = Number(m[1]);
+      if (!Number.isSafeInteger(whole)) return null;
+      var frac = (m[2] || "").padEnd(8, "0");
+      var v = whole * U + Number(frac);
+      return Number.isSafeInteger(v) ? v : null;
+    }
+    function base58decodeChecked(str) {
+      if (typeof str !== "string" || !/^[1-9A-HJ-NP-Za-km-z]+$/.test(str)) return null;
+      var n = 0n;
+      for (var i = 0; i < str.length; i++) { var idx = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".indexOf(str[i]); if (idx < 0) return null; n = n * 58n + BigInt(idx); }
+      var hex = n === 0n ? "" : n.toString(16); if (hex.length % 2) hex = "0" + hex;
+      var bytes = hexToBytes(hex), zeros = 0;
+      for (var j = 0; j < str.length && str[j] === "1"; j++) zeros++;
+      var out = new Uint8Array(zeros + bytes.length); out.set(bytes, zeros); return out;
+    }
+    function isValidAddress(str) {
+      if (typeof str !== "string" || str.length < 20 || str.length > 40) return false;
+      var raw = base58decodeChecked(str);
+      if (!raw || raw.length !== 25 || raw[0] !== ADDRESS_PREFIX) return false;
+      var payload = raw.slice(0, 21);
+      var ck = sha256Bytes(sha256Bytes(payload)).slice(0, 4);
+      for (var i = 0; i < 4; i++) if (raw[21 + i] !== ck[i]) return false;
+      return true;
+    }
+    function isMatureUtxo(u, info) {
+      if (u && typeof u.mature === "boolean") return u.mature;
+      if (!u || !u.coinbase) return true;
+      if (!info) return false;
+      var maturity = info.coinbaseMaturityBlocks === undefined ? 1 : info.coinbaseMaturityBlocks;
+      return (info.height - u.height) >= maturity;
+    }
+    function splitUtxos(list, info) {
+      var mature = [], immature = [], matureSum = 0, immatureSum = 0, waitBlocks = 0;
+      var maturity = info && info.coinbaseMaturityBlocks !== undefined ? info.coinbaseMaturityBlocks : 1;
+      (list || []).forEach(function (u) {
+        var v = Number(u.value) || 0;
+        if (isMatureUtxo(u, info)) { mature.push(u); matureSum += v; }
+        else {
+          immature.push(u); immatureSum += v;
+          if (u.coinbase && info) { var left = maturity - (info.height - u.height); if (left > waitBlocks) waitBlocks = left; }
+        }
+      });
+      mature.sort(function (a, b) { return b.value - a.value; });
+      return { mature: mature, immature: immature, matureSum: matureSum, immatureSum: immatureSum, waitBlocks: waitBlocks };
+    }
+    function updateSendHint(info, split) {
+      var fee = info && info.minTxFee !== undefined ? info.minTxFee : 10000;
+      var text = "Комиссия сети " + fmtCoins(fee) + " VRTX · доступно для отправки " + fmtCoins(split.matureSum) + " VRTX";
+      if (split.immatureSum > 0) text += " · ждёт подтверждения " + fmtCoins(split.immatureSum) + " VRTX";
+      $("send-fee-hint").textContent = text;
+    }
     function refreshBalance() {
       if (!state.address) return Promise.resolve();
-      return rpc("listunspent", [[state.address]]).then(function (list) {
-        var sum = 0; for (var i = 0; i < list.length; i++) sum += Number(list[i].value) || 0;
-        $("wallet-balance").textContent = fmtCoins(sum);
-        return sum;
-      }).catch(function () { $("wallet-balance").textContent = "нет связи"; });
+      var addr = state.address;
+      return Promise.all([rpc("listunspent", [[addr]]), rpc("getinfo").catch(function () { return null; })]).then(function (res) {
+        if (state.address !== addr) return;
+        var list = res[0] || [], info = res[1];
+        state.lastUtxos = list; state.lastInfo = info;
+        var split = splitUtxos(list, info);
+        state.lastMature = split.matureSum; state.lastImmature = split.immatureSum;
+        var total = split.matureSum + split.immatureSum;
+        $("wallet-balance").textContent = fmtCoins(total);
+        updateSendHint(info, split);
+        var note = "Доступно для отправки: <b>" + fmtCoins(split.matureSum) + " VRTX</b>";
+        if (split.immatureSum > 0) {
+          note += " · незрелая награда: <b>" + fmtCoins(split.immatureSum) + " VRTX</b>";
+          if (split.waitBlocks > 0) note += " — подождите " + split.waitBlocks + " подтверждение (следующий блок, в среднем ~10 мин)";
+        }
+        $("balance-note").innerHTML = note;
+        return total;
+      }).catch(function () { if (state.address === addr) $("wallet-balance").textContent = "нет связи"; });
     }
+    async function sendTransfer() {
+      if (state.busy) return;
+      var to = $("send-to").value.trim();
+      var amount = parseCoinsText($("send-amount").value);
+      var pw = $("send-pass").value;
+      show("send-result", false);
+      if (!isValidAddress(to)) { setMsg("send-msg", "Неверный адрес получателя. Адрес Vortex начинается с V и содержит контрольную сумму.", "err"); return; }
+      if (amount === null || amount <= 0) { setMsg("send-msg", "Введите сумму больше нуля (до 8 знаков после запятой).", "err"); return; }
+      if (!pw) { setMsg("send-msg", "Введите пароль кошелька для подписи.", "err"); return; }
+      var entry = findWallet(state.address);
+      if (!entry) { setMsg("send-msg", "Кошелёк не найден в хранилище браузера.", "err"); return; }
+      state.busy = true; $("btn-send").disabled = true;
+      try {
+        setMsg("send-msg", "Проверяю пароль и подписываю перевод…");
+        var obj = await decryptWallet(entry, pw);
+        if (!obj || !obj.privKey) throw new Error("повреждённые данные кошелька");
+        var addr = addressFromPriv(obj.privKey);
+        if (addr !== state.address) throw new Error("пароль не подходит к этому кошельку");
+        var pub = pubKeyFromPriv(obj.privKey);
+        var res = await Promise.all([rpc("listunspent", [[state.address]]), rpc("getinfo")]);
+        var info = res[1], list = res[0] || [];
+        var split = splitUtxos(list, info);
+        var fee = info && info.minTxFee !== undefined ? info.minTxFee : 10000;
+        var need = amount + fee;
+        if (amount + fee > split.matureSum) {
+          var msg = "Недостаточно зрелых средств: доступно " + fmtCoins(split.matureSum) + " VRTX, нужно " + fmtCoins(need) + " VRTX (сумма + комиссия)";
+          if (split.immatureSum > 0) msg += ". Награда за майнинг ещё не созрела: подождите " + Math.max(1, split.waitBlocks) + " подтверждение — следующий блок, в среднем ~10 мин";
+          throw new Error(msg);
+        }
+        var picked = [], total = 0;
+        for (var i = 0; i < split.mature.length && total < need; i++) { picked.push(split.mature[i]); total += Number(split.mature[i].value) || 0; }
+        if (total < need) throw new Error("Недостаточно средств");
+        var change = total - need;
+        var outputs = [{ address: to, value: amount }];
+        if (change > 0) outputs.push({ address: state.address, value: change });
+        var tx = { version: 1, anchor: info.height, inputs: picked.map(function (u) { return { txid: u.txid, vout: u.vout }; }), outputs: outputs, locktime: 0 };
+        var hash = sighash(tx);
+        for (var j = 0; j < tx.inputs.length; j++) tx.inputs[j].pubKey = pub;
+        for (var k = 0; k < tx.inputs.length; k++) tx.inputs[k].signature = signMessageHex(hash, obj.privKey);
+        var id = txId(tx);
+        var sent = await rpc("sendrawtransaction", [tx]);
+        var txid = sent || id;
+        $("send-pass").value = "";
+        setMsg("send-msg", "Перевод отправлен в сеть. Ждёт следующий блок.", "ok");
+        $("send-result").hidden = false;
+        $("send-result").innerHTML = "<b>Перевод отправлен.</b><br>txid: <code>" + escHtml(txid) + "</code><br>Получатель: <code>" + escHtml(to) + "</code><br>Сумма: <b>" + fmtCoins(amount) + " VRTX</b> · комиссия: " + fmtCoins(fee) + " VRTX · сдача: " + fmtCoins(change) + " VRTX<br>Баланс обновится после того, как майнер добавит перевод в блок.";
+        $("wallet-balance").textContent = fmtCoins(Math.max(0, (state.lastMature + state.lastImmature) - need));
+        refreshBalance();
+        setNotice("Перевод отправлен: " + shortAddr(to) + " ← " + fmtCoins(amount) + " VRTX", "ok");
+      } catch (e) {
+        setMsg("send-msg", e.message || String(e), "err");
+      } finally {
+        state.busy = false; $("btn-send").disabled = false;
+      }
+    }
+    function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
     /* ===================== Майнинг в браузере ===================== */
     var WORKER_SRC = ["var K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);","function rotr(x,n){return (x>>>n)|(x<<(32-n));}","function hex(b){var s='';for(var i=0;i<b.length;i++)s+=('00000000'+(b[i]>>>0).toString(16)).slice(-8);return s;}","function sha(b){var l=b.length,t=((l+9+63)>>6)<<6,m=new Uint8Array(t);m.set(b);m[l]=128;var bits=l*8;m[t-4]=(bits>>>24)&255;m[t-3]=(bits>>>16)&255;m[t-2]=(bits>>>8)&255;m[t-1]=bits&255;var H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),w=new Uint32Array(64);for(var off=0;off<t;off+=64){var i;for(i=0;i<16;i++)w[i]=(m[off+i*4]<<24)|(m[off+i*4+1]<<16)|(m[off+i*4+2]<<8)|m[off+i*4+3];for(i=16;i<64;i++){var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3),s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}var a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];for(i=0;i<64;i++){var S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b2)^(a&c)^(b2&c),t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;}H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;}return hex(H);}","var pre=null,target='',step=1,nonce=0,stop=false,count=0,last=0;","function hx(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return sha(a);}","self.onmessage=function(ev){var d=ev.data;"," if(d.cmd==='start'){pre=d.prefix;target=d.target;step=d.step;nonce=d.start;stop=false;count=0;last=Date.now();loop();return;}"," if(d.cmd==='stop'){stop=true;return;}};","function loop(){"," var end=Date.now()+120;"," while(Date.now()<end){","  for(var k=0;k<400;k++){","   var s=pre+nonce+'}';","   var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);","   var h=sha(a);","   if(h<target){self.postMessage({type:'found',nonce:nonce,hashes:count});stop=true;return;}","   nonce+=step; if(nonce>=4294967296)nonce-=4294967296; count++;","  }","  if(stop)return;"," }"," self.postMessage({type:'progress',hashes:count});"," setTimeout(loop,0);","}"].join("\n");
-    var workerUrl = null;
     try { workerUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })); } catch (e) { workerUrl = null; }
     function randHex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return bytesToHex(a); }
-    function pickInput(i) { var o = { txid: i.txid, vout: i.vout }; if (typeof i.coinbase === "string") o.coinbase = i.coinbase; if (typeof i.pubKey === "string") o.pubKey = i.pubKey; if (typeof i.signature === "string") o.signature = i.signature; return o; }
-    function txId(tx) { var body = { version: tx.version }; if (typeof tx.anchor === "number") body.anchor = tx.anchor; body.inputs = tx.inputs.map(pickInput); body.outputs = tx.outputs.map(function (o) { return { address: o.address, value: o.value }; }); body.locktime = tx.locktime; return sha256dHex(textBytes(JSON.stringify(body))); }
-    function merkleRoot(ids) { var level = ids.slice(); while (level.length > 1) { var next = []; for (var i = 0; i < level.length; i += 2) { var a = level[i], b = level[i + 1] === undefined ? level[i] : level[i + 1]; next.push(sha256dHex(hexToBytes(a + b))); } level = next; } return level[0]; }
     function stopWorkers() { for (var i = 0; i < mining.workers.length; i++) { try { mining.workers[i].terminate(); } catch (e) { } } mining.workers = []; }
     function setMineState(text, cls) { var el = $("mine-state"); el.textContent = text || ""; el.className = "wmsg" + (cls ? " " + cls : ""); }
     function renderFound() {
       if (!mining.found.length) { $("mine-found").innerHTML = ""; return; }
-      $("mine-found").innerHTML = mining.found.slice(0, 5).map(function (b) {
-        return "<div>Блок #" + b.height + " · награда " + fmtCoins(b.value) + " VRTX · хеш <code>" + b.hash + "</code></div>";
+      $("mine-found").innerHTML = mining.found.slice(0, 4).map(function (b) {
+        return "<div>Блок #" + b.height + " · награда " + fmtCoins(b.value) + " VRTX · хеш <code>" + escHtml(b.hash) + "</code></div>";
       }).join("");
     }
     function stopMining() {
+      if (!mining.running && !mining.workers.length) return;
       mining.running = false; clearTimeout(mining.timer); stopWorkers();
       $("btn-mine").textContent = "Начать майнинг";
       $("mine-rate").textContent = "—";
-      if (mining.found.length === 0) setMineState("Майнинг остановлен.");
+      setMineState("Майнинг остановлен.");
     }
     function startAttempt(tpl) {
       stopWorkers();
-      var coinbase = { version: 1, inputs: [{ txid: "0".repeat(64), vout: 4294967295, coinbase: tpl.height + ":" + randHex(8) }], outputs: tpl.coinbaseValue > 0 ? [{ address: state.address, value: tpl.coinbaseValue }] : [], locktime: 0 };
+      var address = state.address;
+      var coinbase = { version: 1, inputs: [{ txid: "0".repeat(64), vout: 4294967295, coinbase: tpl.height + ":" + randHex(8) }], outputs: tpl.coinbaseValue > 0 ? [{ address: address, value: tpl.coinbaseValue }] : [], locktime: 0 };
       var txs = [coinbase].concat(tpl.transactions || []);
       var ids = txs.map(txId);
       var header = { version: 1, height: tpl.height, prevHash: tpl.prevHash, merkleRoot: merkleRoot(ids), timestamp: tpl.timestamp, target: tpl.target, nonce: 0 };
       var full = JSON.stringify(header);
       var prefix = full.slice(0, full.length - 2);
-      mining.attempt = { prefix: prefix, target: tpl.target, height: tpl.height, tpl: tpl, txs: txs, submitting: false };
+      mining.attempt = { prefix: prefix, target: tpl.target, height: tpl.height, tpl: tpl, txs: txs, submitting: false, address: address };
       mining.total = 0; mining.lastAt = Date.now(); mining.lastTotal = 0; mining.workerHashes = [];
-      if (!workerUrl) { setMineState("Браузер не поддерживает Worker, майнинг недоступен.", "err"); stopMining(); return; }
+      if (!workerUrl) { setMineState("Браузер не поддерживает Worker, майнинг недоступен.", "err"); mining.running = false; $("btn-mine").textContent = "Начать майнинг"; return; }
       var n = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2));
       for (var i = 0; i < n; i++) {
         var w = new Worker(workerUrl);
@@ -655,7 +1089,7 @@
       return rpc("getblocktemplate").then(function (tpl) {
         if (!mining.running) return;
         startAttempt(tpl);
-        setMineState("Майню блок #" + tpl.height + " · шаблон обновлён", "ok");
+        setMineState("Майню блок #" + tpl.height + " · цель " + tpl.target.slice(0, 8) + "…", "ok");
       }).catch(function (e) {
         if (!mining.running || tries <= 0) throw e;
         setMineState("Жду шаблон от узла…");
@@ -685,7 +1119,7 @@
         rpc("submitblock", [block]).then(function (res) {
           mining.found.unshift({ height: res.height, hash: res.hash, value: a.tpl.coinbaseValue });
           renderFound();
-          setMineState("Блок #" + res.height + " найден! Награда " + fmtCoins(a.tpl.coinbaseValue) + " VRTX отправлена на " + state.address + ".", "ok");
+          setMineState("Блок #" + res.height + " найден! Награда " + fmtCoins(a.tpl.coinbaseValue) + " VRTX отправлена на " + a.address + ".", "ok");
           refreshBalance();
           if (mining.running) { a.submitting = false; return newTemplate(); }
         }).catch(function (e) {
@@ -703,14 +1137,29 @@
       setMineState("Получаю шаблон блока…");
       newTemplate().catch(function (e) { setMineState("Не удалось начать: " + e.message, "err"); stopMining(); });
     }
+    function copyText(t, btn) {
+      var done = function () { var old = btn.textContent; btn.textContent = "Скопировано"; setTimeout(function () { btn.textContent = old; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(function () { });
+      else { try { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done(); } catch (e) { } }
+    }
 
     /* ===================== Обработчики ===================== */
-    $("show-create").addEventListener("click", function () { currentViewShow("create"); setMsg("create-msg", ""); $("create-pass").focus(); });
-    $("show-restore").addEventListener("click", function () { currentViewShow("restore"); setMsg("restore-msg", ""); $("restore-key").focus(); });
-    $("unlock-restore").addEventListener("click", function () { currentViewShow("restore"); setMsg("restore-msg", ""); $("restore-key").focus(); });
-    $("create-back").addEventListener("click", function () { currentViewShow("start"); });
-    $("restore-back").addEventListener("click", function () { currentViewShow(readStored() ? "locked" : "start"); });
-
+    $("show-create").addEventListener("click", openCreate);
+    $("show-create-locked").addEventListener("click", openCreate);
+    $("show-create-dash").addEventListener("click", openCreate);
+    $("show-restore").addEventListener("click", openRestore);
+    $("unlock-restore").addEventListener("click", openRestore);
+    $("create-back").addEventListener("click", function () {
+      show("wallet-recovery", false);
+      if (state.returnView === "dash" && state.address) { setMsg("unlock-msg", ""); showDashboard(); }
+      else if (state.wallets.length) showLocked();
+      else currentViewShow("start");
+    });
+    $("restore-back").addEventListener("click", function () {
+      if (state.returnView === "dash" && state.address) { setMsg("unlock-msg", ""); showDashboard(); }
+      else if (state.wallets.length) showLocked();
+      else currentViewShow("start");
+    });
     $("create-pass").addEventListener("input", function () { updateStrength(this.value, "create-strength-fill", "create-strength-label"); refreshCreateButton(); });
     $("create-pass2").addEventListener("input", refreshCreateButton);
     $("restore-pass").addEventListener("input", function () { updateStrength(this.value, "restore-strength-fill", "restore-strength-label"); refreshRestoreButton(); });
@@ -727,32 +1176,47 @@
         var priv = randomPrivKey();
         var pub = pubKeyFromPriv(priv);
         var address = addressFromPriv(priv);
-        var wallet = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: priv, createdAt: new Date().toISOString() }, pw);
-        saveStored(wallet);
-        state.address = address; state.pubKey = pub; state.privKey = priv;
-        $("create-pass").value = ""; $("create-pass2").value = ""; updateStrength("", "create-strength-fill", "create-strength-label");
-        setMsg("create-msg", "Кошелёк создан и сохранён в этом браузере.", "ok");
+        var enc = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: priv, createdAt: todayISO() }, pw);
+        enc.createdAt = todayISO();
+        var existing = findWallet(address);
+        if (existing) { for (var key in enc) existing[key] = enc[key]; }
+        else state.wallets.push(enc);
+        activateWallet(address, priv, pub);
+        resetCreateForm();
+        setNotice("");
         showRecoveryKey(priv);
         showDashboard();
+        setNotice("Кошелёк создан и сохранён в этом браузере. Сохраните резервный ключ!", "ok");
       } catch (e) { setMsg("create-msg", "Не удалось создать кошелёк: " + (e.message || e), "err"); }
       finally { state.busy = false; refreshCreateButton(); }
     });
 
     $("btn-unlock").addEventListener("click", async function () {
-      var stored = readStored(); if (!stored) { currentViewShow("start"); return; }
+      var addr = $("wallet-select-locked").value || state.active;
+      var entry = findWallet(addr);
+      if (!entry) { showLocked(); return; }
       var pw = $("unlock-pass").value;
       if (!pw) { setMsg("unlock-msg", "Введите пароль.", "err"); return; }
+      state.busy = true; $("btn-unlock").disabled = true;
       setMsg("unlock-msg", "Проверяю пароль…");
       try {
-        var obj = await decryptWallet(stored, pw);
+        var obj = await decryptWallet(entry, pw);
         if (!obj || !obj.privKey) throw new Error("повреждённые данные");
         var pub = pubKeyFromPriv(obj.privKey);
         var address = addressFromPriv(obj.privKey);
-        if (address !== stored.address) throw new Error("адрес не совпадает");
-        state.address = address; state.pubKey = pub; state.privKey = obj.privKey;
-        $("unlock-pass").value = ""; setMsg("unlock-msg", "");
+        if (address !== entry.address) throw new Error("адрес не совпадает");
+        state.active = addr;
+        activateWallet(address, obj.privKey, pub);
+        $("unlock-pass").value = ""; setMsg("unlock-msg", ""); setNotice("");
+        show("wallet-recovery", false);
         showDashboard();
       } catch (e) { setMsg("unlock-msg", "Неверный пароль или повреждённый кошелёк.", "err"); }
+      finally { state.busy = false; $("btn-unlock").disabled = false; }
+    });
+    $("wallet-select-locked").addEventListener("change", function () {
+      state.active = this.value; populateActivePersistence();
+      $("unlock-pass").value = ""; setMsg("unlock-msg", "");
+      if ($("wallet-select-locked").value !== this.value) this.value = state.active;
     });
 
     $("btn-restore").addEventListener("click", async function () {
@@ -767,48 +1231,57 @@
       try {
         var pub = pubKeyFromPriv(key);
         var address = addressFromPriv(key);
-        var wallet = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: key, createdAt: new Date().toISOString() }, pw);
-        saveStored(wallet);
-        state.address = address; state.pubKey = pub; state.privKey = key;
-        $("restore-key").value = ""; $("restore-pass").value = ""; $("restore-pass2").value = ""; updateStrength("", "restore-strength-fill", "restore-strength-label");
-        setMsg("restore-msg", "Кошелёк восстановлен. Адрес и средства те же.", "ok");
+        var enc = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: key, createdAt: todayISO() }, pw);
+        enc.createdAt = todayISO();
+        var existing = findWallet(address);
+        if (existing) { for (var k in enc) existing[k] = enc[k]; }
+        else state.wallets.push(enc);
+        activateWallet(address, key, pub);
+        resetRestoreForm();
+        show("wallet-recovery", false);
         showDashboard();
+        setNotice("Кошелёк восстановлен. Адрес и средства те же.", "ok");
       } catch (e) { setMsg("restore-msg", "Не удалось восстановить: " + (e.message || e), "err"); }
       finally { state.busy = false; refreshRestoreButton(); }
     });
 
     $("btn-lock").addEventListener("click", function () {
-      stopMining(); state.privKey = null; state.address = null; state.pubKey = null;
-      show("wallet-recovery", false); show("wallet-dash", false); currentViewShow("locked");
-      $("wallet-badge").textContent = "сохранён";
-      setMsg("unlock-msg", "");
+      state.unlocked.clear();
+      showLocked();
+      setNotice("");
     });
-    $("recovery-done").addEventListener("click", function () { show("wallet-recovery", false); });
+    $("wallet-select").addEventListener("change", function () { switchTo(this.value); });
+    $("recovery-done").addEventListener("click", function () { show("wallet-recovery", false); setNotice(""); });
     $("copy-recovery").addEventListener("click", function () { copyText(normalizeRecoveryKey($("recovery-key").textContent), this); });
     $("copy-address").addEventListener("click", function () { copyText($("wallet-address").textContent, this); });
-    function copyText(t, btn) {
-      var done = function () { var old = btn.textContent; btn.textContent = "Скопировано"; setTimeout(function () { btn.textContent = old; }, 1500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(function () { });
-      else { try { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done(); } catch (e) { } }
-    }
-    $("refresh-balance").addEventListener("click", refreshBalance);
+    $("refresh-balance").addEventListener("click", function () { refreshBalance(); });
     $("btn-mine").addEventListener("click", function () { if (mining.running) stopMining(); else startMining(); });
+    $("btn-send-toggle").addEventListener("click", function () {
+      var panel = $("wallet-send");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        setMsg("send-msg", ""); show("send-result", false);
+        $("send-to").value = ""; $("send-amount").value = ""; $("send-pass").value = "";
+        refreshBalance();
+        try { $("send-to").focus(); } catch (e) { }
+      }
+    });
+    $("send-cancel").addEventListener("click", function () { show("wallet-send", false); setMsg("send-msg", ""); });
+    $("btn-send").addEventListener("click", sendTransfer);
 
     /* ===================== Старт ===================== */
-    var storedInit = readStored();
-    if (storedInit && storedInit.address && storedInit.data) {
-      $("wallet-badge").textContent = "сохранён";
-      currentViewShow("locked");
-    } else {
-      currentViewShow("start");
-    }
+    loadWallets();
+    updateSelectors();
+    if (state.wallets.length) { showLocked(); }
+    else { currentViewShow("start"); show("wallet-recovery", false); }
+    setInterval(function () { if (state.address && !$("wallet-dash").hidden && !state.busy && !document.hidden) refreshBalance(); }, 10000);
     window.VortexWallet = {
-      deriveAddress: addressFromPriv,
-      pubKeyFromPriv: pubKeyFromPriv,
-      signMessageHex: signMessageHex,
-      evalPassword: evalPassword
+      deriveAddress: addressFromPriv, pubKeyFromPriv: pubKeyFromPriv, signMessageHex: signMessageHex,
+      evalPassword: evalPassword, isValidAddress: isValidAddress, parseCoins: parseCoinsText,
+      getWallets: function () { return state.wallets.map(function (w) { return w.address; }); }
     };
   })();
+
   </script>
 </body>
 </html>
