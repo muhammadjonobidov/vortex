@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: vortex-relay
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    envVars:
+      - key: VORTEX_DATADIR
+        value: /data
+      - key: VORTEX_PUBLIC_URL
+        sync: false
+      - key: VORTEX_RELAY_URL
+        value: ""
+    disk:
+      name: vortex-data
+      mountPath: /data
+      sizeGB: 1
