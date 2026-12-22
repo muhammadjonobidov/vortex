@@ -148,7 +148,7 @@ select.winput { -webkit-appearance: none; appearance: none; background-image: li
 .balance-hero { background: linear-gradient(145deg, rgba(124, 58, 237, 0.15), rgba(34, 211, 238, 0.07)); border: 1px solid rgba(139, 128, 255, 0.22); border-radius: 18px; padding: 16px; }
 .balance-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .balance-box { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-top: 3px; }
-.balance-box .bal { font-family: var(--mono); font-size: clamp(36px, 11vw, 54px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; background: linear-gradient(110deg, #ffffff 0%, #d8ccff 58%, #8de9f5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; word-break: break-word; }
+.balance-box .bal { font-family: var(--mono); font-size: clamp(28px, 8vw, 52px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; background: linear-gradient(110deg, #ffffff 0%, #d8ccff 58%, #8de9f5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; word-break: break-word; }
 .balance-box .unit { color: var(--amber); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; }
 .wallet-addr { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 9px; }
 .wallet-addr code { font-family: var(--mono); font-size: 12.5px; color: #a9e8f2; word-break: break-all; flex: 1 1 180px; min-width: 0; }
@@ -206,12 +206,21 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
   .net { font-size: 11.5px; }
   .stat .value { font-size: 19px; }
   .quick-actions { grid-template-columns: 1fr; }
+  .stat { padding: 12px; }
+  .stat .value { font-size: 18px; }
+  #st-minted { font-size: 12.5px; letter-spacing: -0.02em; }
   .wallet-actions .wbtn { flex: 1 1 auto; }
   .logo { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.burn-warning { background: rgba(255,90,120,.12); border: 1px solid rgba(255,90,120,.45); color: #ffb3c1; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+.burn-warning code { color: #fff; word-break: break-all; }
+.burn-hint { font-size: 12px; color: var(--muted); margin: 6px 0 12px; }
+.wbtn.danger { background: linear-gradient(135deg, #ff5a78, #c0392b); color: #fff; border: none; }
+.wbtn.danger:hover { filter: brightness(1.08); }
 
   </style>
 </head>
@@ -378,6 +387,7 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
 
         <div class="quick-actions">
           <button type="button" class="wbtn primary" id="btn-send-toggle">Отправить</button>
+          <button type="button" class="wbtn danger" id="btn-burn-toggle">Сжечь VRTX</button>
           <button type="button" class="wbtn" id="btn-mine">Начать майнинг</button>
           <button type="button" class="wbtn ghost" id="btn-lock">Заблокировать</button>
         </div>
@@ -403,6 +413,30 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
             <button type="button" class="wbtn ghost" id="send-cancel">Закрыть</button>
           </div>
           <div class="send-result" id="send-result" hidden></div>
+        </div>
+
+        <div id="wallet-burn" class="wallet-panel burn-panel" hidden>
+          <h3>Сжечь VRTX</h3>
+          <div class="burn-warning">
+            <b>Внимание:</b> монеты отправляются на адрес сжигания
+            <code>VD2VK85omwvtYHxE1KwMfTqXZneba1ssPb</code> и сгорают навсегда.
+            Вернуть их не сможет ни администратор, ни владелец кошелька.
+          </div>
+          <div class="wfield">
+            <label for="burn-amount">Сумма, VRTX</label>
+            <input class="winput" id="burn-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="1" />
+          </div>
+          <div class="burn-hint" id="burn-fee-hint">Комиссия сети 0,0001 VRTX · можно сжечь любую сумму больше нуля, до 8 знаков после запятой.</div>
+          <div class="wfield">
+            <label for="burn-pass">Пароль кошелька для подписи</label>
+            <input class="winput" id="burn-pass" type="password" autocomplete="current-password" placeholder="Пароль" />
+          </div>
+          <p class="wmsg" id="burn-msg"></p>
+          <div class="wallet-actions">
+            <button type="button" class="wbtn danger" id="btn-burn">Подписать и сжечь</button>
+            <button type="button" class="wbtn ghost" id="burn-cancel">Закрыть</button>
+          </div>
+          <div class="send-result" id="burn-result" hidden></div>
         </div>
 
         <div class="mine-box">
@@ -453,7 +487,7 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
         var reward, rewardNote;
         if (s.rulesForkHeight) {
           var fork = s.rulesForkHeight;
-          var interval = s.halvingInterval || 2160000;
+          var interval = s.halvingInterval || 187500;
           if (s.newRulesActive) {
             reward = fmt(s.rewardNext) + " VRTX";
             var nextHalving = fork + (Math.floor((s.height + 1 - fork) / interval) + 1) * interval;
@@ -709,6 +743,7 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
     };
     var mining = { running: false, workers: [], attempt: null, total: 0, workerHashes: [], lastAt: 0, lastTotal: 0, timer: null, found: [] };
     var workerUrl = null;
+    var BURN_ADDRESS = "VD2VK85omwvtYHxE1KwMfTqXZneba1ssPb";
 
     function readWalletsStore() {
       try {
@@ -1038,6 +1073,60 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
         state.busy = false; $("btn-send").disabled = false;
       }
     }
+    async function burnTransfer() {
+      if (state.busy) return;
+      var amount = parseCoinsText($("burn-amount").value);
+      var pw = $("burn-pass").value;
+      show("burn-result", false);
+      if (amount === null || amount <= 0) { setMsg("burn-msg", "Введите сумму больше нуля (до 8 знаков после запятой).", "err"); return; }
+      if (!pw) { setMsg("burn-msg", "Введите пароль кошелька для подписи.", "err"); return; }
+      if (!confirm("Монеты отправятся на адрес сжигания " + BURN_ADDRESS + " и сгорят навсегда. Вернуть их не сможет ни администратор, ни владелец кошелька. Продолжить?")) return;
+      var entry = findWallet(state.address);
+      if (!entry) { setMsg("burn-msg", "Кошелёк не найден в хранилище браузера.", "err"); return; }
+      state.busy = true; $("btn-burn").disabled = true;
+      try {
+        setMsg("burn-msg", "Проверяю пароль и подписываю сжигание…");
+        var obj = await decryptWallet(entry, pw);
+        if (!obj || !obj.privKey) throw new Error("повреждённые данные кошелька");
+        var addr = addressFromPriv(obj.privKey);
+        if (addr !== state.address) throw new Error("пароль не подходит к этому кошельку");
+        var pub = pubKeyFromPriv(obj.privKey);
+        var res = await Promise.all([rpc("listunspent", [[state.address]]), rpc("getinfo")]);
+        var info = res[1], list = res[0] || [];
+        var split = splitUtxos(list, info);
+        var fee = info && info.minTxFee !== undefined ? info.minTxFee : 10000;
+        var need = amount + fee;
+        if (need > split.matureSum) {
+          var msg = "Недостаточно зрелых средств: доступно " + fmtCoins(split.matureSum) + " VRTX, нужно " + fmtCoins(need) + " VRTX (сумма + комиссия)";
+          if (split.immatureSum > 0) msg += ". Награда за майнинг ещё не созрела: подождите " + Math.max(1, split.waitBlocks) + " подтверждение — следующий блок, в среднем ~10 мин";
+          throw new Error(msg);
+        }
+        var picked = [], total = 0;
+        for (var i = 0; i < split.mature.length && total < need; i++) { picked.push(split.mature[i]); total += Number(split.mature[i].value) || 0; }
+        if (total < need) throw new Error("Недостаточно средств");
+        var change = total - need;
+        var outputs = [{ address: BURN_ADDRESS, value: amount }];
+        if (change > 0) outputs.push({ address: state.address, value: change });
+        var tx = { version: 1, anchor: info.height, inputs: picked.map(function (u) { return { txid: u.txid, vout: u.vout }; }), outputs: outputs, locktime: 0 };
+        var hash = sighash(tx);
+        for (var j = 0; j < tx.inputs.length; j++) tx.inputs[j].pubKey = pub;
+        for (var k = 0; k < tx.inputs.length; k++) tx.inputs[k].signature = signMessageHex(hash, obj.privKey);
+        var id = txId(tx);
+        var sent = await rpc("sendrawtransaction", [tx]);
+        var txid = sent || id;
+        $("burn-pass").value = "";
+        setMsg("burn-msg", "Сжигание отправлено в сеть. Ждёт следующий блок.", "ok");
+        $("burn-result").hidden = false;
+        $("burn-result").innerHTML = "<b>Сжигание отправлено.</b><br>txid: <code>" + escHtml(txid) + "</code><br>Адрес сжигания: <code>" + escHtml(BURN_ADDRESS) + "</code><br>Сумма: <b>" + fmtCoins(amount) + " VRTX</b> · комиссия: " + fmtCoins(fee) + " VRTX · сдача: " + fmtCoins(change) + " VRTX<br>Баланс обновится после того, как майнер добавит перевод в блок.";
+        $("wallet-balance").textContent = fmtCoins(Math.max(0, (state.lastMature + state.lastImmature) - need));
+        refreshBalance();
+        setNotice("Сожжено: " + shortAddr(BURN_ADDRESS) + " ← " + fmtCoins(amount) + " VRTX", "ok");
+      } catch (e) {
+        setMsg("burn-msg", e.message || String(e), "err");
+      } finally {
+        state.busy = false; $("btn-burn").disabled = false;
+      }
+    }
     function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
     /* ===================== Майнинг в браузере ===================== */
@@ -1269,6 +1358,19 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
     $("send-cancel").addEventListener("click", function () { show("wallet-send", false); setMsg("send-msg", ""); });
     $("btn-send").addEventListener("click", sendTransfer);
 
+    $("btn-burn-toggle").addEventListener("click", function () {
+      var panel = $("wallet-burn");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        setMsg("burn-msg", ""); show("burn-result", false);
+        $("burn-amount").value = ""; $("burn-pass").value = "";
+        refreshBalance();
+        try { $("burn-amount").focus(); } catch (e) { }
+      }
+    });
+    $("burn-cancel").addEventListener("click", function () { show("wallet-burn", false); setMsg("burn-msg", ""); });
+    $("btn-burn").addEventListener("click", burnTransfer);
+
     /* ===================== Старт ===================== */
     loadWallets();
     updateSelectors();
@@ -1285,4 +1387,3 @@ h2.sec { margin: 0 0 12px; font-size: 12.5px; font-weight: 700; letter-spacing: 
   </script>
 </body>
 </html>
-
