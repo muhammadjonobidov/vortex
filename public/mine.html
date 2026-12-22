@@ -97,6 +97,7 @@
         <div class="stat"><div class="label">Высота цепи</div><div class="value" id="st-height">—</div><div class="note" id="st-net">сеть: —</div></div>
         <div class="stat"><div class="label">Награда за блок</div><div class="value" id="st-reward">—</div><div class="note">VRTX + комиссии</div></div>
         <div class="stat"><div class="label">Сложность</div><div class="value" id="st-diff">—</div><div class="note" id="st-zero">нулей в начале хеша</div></div>
+        <div class="stat"><div class="label">Лимит выпуска</div><div class="value" id="st-supply">—</div><div class="note">VRTX всего · цель 10 мин</div></div>
       </div>
     </section>
     <section class="card">
@@ -141,7 +142,7 @@
       var attemptTimer = null;
       function showMsg(text, cls) { var m = $("msg"); m.className = "msg" + (cls ? " " + cls : ""); m.textContent = text || ""; }
       function rpc(method, params) { return fetch("/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: method, params: params || [] }) }).then(function (r) { return r.json(); }).then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || "ошибка узла"); return d.result; }); }
-      function loadInfo() { return fetch("/api/status", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) { info = s; $("st-height").textContent = s.height; $("st-net").textContent = "сеть: " + (s.title || s.network); $("st-reward").textContent = fmt(s.rewardNext) + " VRTX"; $("st-diff").textContent = s.zeroBits + " бит"; $("st-zero").textContent = "нулей в начале хеша (сложность)"; return s; }).catch(function () { $("st-height").textContent = "нет связи"; }); }
+      function loadInfo() { return fetch("/api/status", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) { info = s; $("st-height").textContent = s.height; $("st-net").textContent = "сеть: " + (s.title || s.network); $("st-reward").textContent = fmt(s.rewardNext) + " VRTX"; $("st-diff").textContent = s.zeroBits + " бит"; $("st-zero").textContent = "пересчёт каждые 2 016 блоков · цель 10 мин"; $("st-supply").textContent = fmt(s.maxSupply) + " VRTX"; $("st-net").textContent = "сеть: " + (s.title || s.network) + (s.newRulesActive ? " · новые правила" : (s.rulesForkHeight ? " · новые правила с #" + s.rulesForkHeight : "")); return s; }).catch(function () { $("st-height").textContent = "нет связи"; }); }
       function expectedPrefix(info) { if (info.network === "test") return "T"; if (info.network === "regtest") return "v"; return "V"; }
       function stopWorkers() { for (var i = 0; i < workers.length; i++) { try { workers[i].terminate(); } catch (e) { } } workers = []; }
       function startAttempt(tpl) {
