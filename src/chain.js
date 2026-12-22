@@ -43,7 +43,31 @@ function zeroBits(targetHex) {
   return bits;
 }
 function clampBig(n, lo, hi) { return n < lo ? lo : n > hi ? hi : n; }
+function hasRulesFork(net, height) {
+  return Number.isInteger(net.rulesForkHeight) && height >= net.rulesForkHeight;
+}
 function expectedTarget(net, prefix, height) {
+  if (hasRulesFork(net, height)) {
+    const fork = net.rulesForkHeight;
+    const initial = net.newInitialTarget || net.initialTarget;
+    if (height === fork) return initial;
+    const prevHex = prefix[height - 1].header.target;
+    const interval = net.retargetInterval || 2016;
+    const since = height - fork;
+    if (since > 0 && since % interval === 0) {
+      const first = prefix[height - interval].header;
+      const last = prefix[height - 1].header;
+      const span = BigInt(interval * (net.targetBlockTime || 600));
+      let actual = BigInt(last.timestamp - first.timestamp);
+      if (actual < span / 4n) actual = span / 4n;
+      if (actual > span * 4n) actual = span * 4n;
+      let next = (targetBig(prevHex) * actual) / span;
+      if (next > targetBig(net.maxTarget)) next = targetBig(net.maxTarget);
+      if (next < 1n) next = 1n;
+      return next.toString(16).padStart(64, "0");
+    }
+    return prevHex;
+  }
   if (height === 0) return net.maxTarget;
   if (height === 1) return net.initialTarget;
   const ppm = BigInt(net.difficultyStepPPM === undefined ? 1 : net.difficultyStepPPM);
@@ -55,6 +79,14 @@ function expectedTarget(net, prefix, height) {
 }
 function blockSubsidy(net, height) {
   if (height <= 0) return 0;
+  if (hasRulesFork(net, height)) {
+    const first = Math.round((net.newInitialRewardCoins === undefined ? 6.25 : net.newInitialRewardCoins) * net.unitsPerCoin);
+    const interval = net.halvingInterval || 2160000;
+    const epoch = Math.floor((height - net.rulesForkHeight) / interval);
+    if (epoch >= 53) return 0;
+    const reward = Math.floor(first / Math.pow(2, epoch));
+    return reward > 0 ? reward : 0;
+  }
   const base = net.initialRewardCoins * net.unitsPerCoin;
   const step = (net.rewardStepPercent === undefined ? 0.01 : net.rewardStepPercent) / 100;
   const reward = Math.floor(base * Math.pow(1 - step, height - 1));
@@ -65,6 +97,12 @@ const plannedCache = new Map();
 function plannedSupply(net) {
   if (plannedCache.has(net.key)) return plannedCache.get(net.key);
   const limit = maxSupply(net);
+  if (Number.isInteger(net.rulesForkHeight)) {
+    // Новые правила: сумма эмиссии после развилки = 2 × 6,25 × 2 160 000 = 27 000 000 VRTX,
+    // но общий жёсткий лимит сети — 27 000 000 VRTX (старые монеты входят в него).
+    plannedCache.set(net.key, limit);
+    return limit;
+  }
   let total = 0;
   for (let h = 1; h <= 2000000; h++) {
     const reward = blockSubsidy(net, h);
@@ -104,7 +142,7 @@ function applyTx(net, tx, utxos, height) {
     const out = tx.outputs[vout];
     const key = `${id}:${vout}`;
     if (utxos.has(key)) throw new Error("выход с таким txid уже существует");
-    utxos.set(key, { address: out.address, value: out.value, height });
+    utxos.set(key, { address: out.address, value: out.value, height, coinbase: false });
     outSum += out.value;
   }
   if (inSum < outSum) throw new Error("сумма входов меньше суммы выходов");
@@ -167,7 +205,7 @@ function checkBlock(net, prefix, block, utxos, opts = {}) {
   for (let vout = 0; vout < cb.outputs.length; vout++) {
     const key = `${cbId}:${vout}`;
     if (newUtxos.has(key)) return fail("выход награды уже существует");
-    newUtxos.set(key, { address: cb.outputs[vout].address, value: cb.outputs[vout].value, height });
+    newUtxos.set(key, { address: cb.outputs[vout].address, value: cb.outputs[vout].value, height, coinbase: true });
   }
   let mintedBefore = opts.mintedBefore;
   if (mintedBefore === undefined) {
@@ -216,6 +254,10 @@ function checkMempoolTx(net, tx, utxos, mempoolTxs, tipHeight) {
     if (spent.has(key)) return fail("один и тот же вход указан дважды");
     spent.add(key);
     if (addressFromPubKey(inp.pubKey, net.addressPrefix) !== coin.address) return fail("вход принадлежит другому адресу");
+    if (coin.coinbase && Number.isSafeInteger(tipHeight)) {
+      const maturity = net.coinbaseMaturityBlocks === undefined ? COINBASE_MATURITY : net.coinbaseMaturityBlocks;
+      if (tipHeight - coin.height < maturity) return fail(`награда за блок #${coin.height} ещё не созрела: нужно подтверждение, подождите блок #${coin.height + maturity}`);
+    }
     if (!verifySignature(hash, inp.signature, inp.pubKey)) return fail("подпись транзакции недействительна");
     inSum += coin.value;
   }
@@ -238,7 +280,7 @@ function checkMempoolTx(net, tx, utxos, mempoolTxs, tipHeight) {
 }
 
 module.exports = {
-  BLOCK_VERSION, COINBASE_MATURITY, headerString, hashHeader, powPrefix, merkleRoot,
+  BLOCK_VERSION, COINBASE_MATURITY, hasRulesFork, headerString, hashHeader, powPrefix, merkleRoot,
   targetBig, workOf, chainWork, zeroBits, expectedTarget, blockSubsidy, maxSupply,
   plannedSupply, genesisBlock, genesisHash, medianTimePast, applyTx, checkBlock,
   validateChain, checkMempoolTx,
