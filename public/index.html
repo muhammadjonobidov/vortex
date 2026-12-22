@@ -86,6 +86,49 @@
     footer b { color: #cdc6ea; font-weight: 600; }
     @media (max-width: 980px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat.supply { grid-column: span 2; } .grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .wrap { padding: 18px 14px 30px; } .stats { grid-template-columns: 1fr; } .stat.supply { grid-column: span 1; } .rules-grid { grid-template-columns: 1fr; } .brand h1 { font-size: 24px; } }
+    .wallet-card { margin-bottom: 16px; border-color: rgba(34, 211, 238, 0.35); }
+    .wallet-help { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.5; }
+    .wallet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .wbtn { border: 1px solid rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.14); color: #e6e0ff; padding: 10px 15px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .wbtn:hover { background: rgba(139, 92, 246, 0.24); }
+    .wbtn.primary { border: 0; background: linear-gradient(100deg, #7c3aed, #0891b2); color: #fff; }
+    .wbtn.danger { border-color: rgba(244, 114, 182, 0.45); background: rgba(244, 114, 182, 0.12); color: #ffd0e8; }
+    .wbtn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .wbtn.small { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+    .wallet-panel { margin-top: 12px; display: grid; gap: 10px; max-width: 560px; }
+    .wfield { display: grid; gap: 5px; }
+    .wfield label { font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
+    .winput { width: 100%; background: #0d0a1c; border: 1px solid rgba(139, 92, 246, 0.3); color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; outline: none; }
+    .winput:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12); }
+    textarea.winput { resize: vertical; min-height: 64px; font-family: var(--mono); font-size: 13px; line-height: 1.45; }
+    .strength { display: grid; gap: 5px; margin-top: 2px; }
+    .strength-bar { height: 8px; border-radius: 999px; background: rgba(148, 141, 182, 0.18); overflow: hidden; }
+    .strength-fill { height: 100%; width: 0; border-radius: 999px; background: #6b6587; transition: width 0.2s ease, background 0.2s ease; }
+    .strength-fill.weak { width: 33%; background: #ef4444; }
+    .strength-fill.medium { width: 66%; background: #fbbf24; }
+    .strength-fill.strong { width: 100%; background: #34d399; }
+    .strength-label { font-size: 12px; color: var(--muted); }
+    .strength-label.weak { color: #f87171; }
+    .strength-label.medium { color: #fbbf24; }
+    .strength-label.strong { color: #34d399; }
+    .wmsg { font-size: 13px; margin: 0; min-height: 18px; color: var(--muted); }
+    .wmsg.err { color: #f87171; }
+    .wmsg.ok { color: #34d399; }
+    .warn { border: 1px solid rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.1); color: #ffe6a8; border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 13px; line-height: 1.5; }
+    .warn b { color: #fff; }
+    .recovery-key { display: block; font-family: var(--mono); word-break: break-all; background: #0d0a1c; border: 1px dashed rgba(251, 191, 36, 0.45); border-radius: 10px; padding: 11px 12px; margin: 9px 0; color: #fff; font-size: 14px; letter-spacing: 0.04em; }
+    .wallet-dash { margin-top: 14px; display: grid; gap: 12px; }
+    .wallet-addr { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .wallet-addr code { font-family: var(--mono); font-size: 14px; color: #9adbe8; word-break: break-all; flex: 1; min-width: 220px; }
+    .balance-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .balance-box .bal { font-family: var(--mono); font-size: 30px; font-weight: 700; color: #fff; }
+    .balance-box .unit { color: var(--amber); font-weight: 700; }
+    .mine-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .mine-stats { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+    .found-list { display: grid; gap: 6px; font-size: 12.5px; color: #cdc6ea; }
+    .found-list code { font-family: var(--mono); color: #9adbe8; word-break: break-all; }
+    @media (max-width: 560px) { .wallet-card { padding: 15px 14px; } .balance-box .bal { font-size: 25px; } }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -156,6 +199,107 @@
         <div class="note">хеш блока должен быть меньше</div>
       </div>
     </section>
+    <section class="card wallet-card" id="walletCard">
+      <h2>Кошелёк Vortex <span class="pill" id="wallet-badge">не создан</span></h2>
+      <div id="wallet-start">
+        <p class="wallet-help">Кошелёк создаётся прямо в браузере телефона и хранится в этом браузере в зашифрованном виде. Его закрытые ключи не уходят на сервер.</p>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn primary" id="show-create">Создать кошелёк</button>
+          <button type="button" class="wbtn" id="show-restore">Восстановить по резервному ключу</button>
+        </div>
+      </div>
+
+      <div id="wallet-create" class="wallet-panel" hidden>
+        <div class="wfield">
+          <label for="create-pass">Пароль кошелька (минимум средняя сложность)</label>
+          <input class="winput" id="create-pass" type="password" autocomplete="new-password" placeholder="Придумайте пароль" />
+          <div class="strength" id="create-strength">
+            <div class="strength-bar"><div class="strength-fill" id="create-strength-fill"></div></div>
+            <div class="strength-label" id="create-strength-label">Введите пароль</div>
+          </div>
+        </div>
+        <div class="wfield">
+          <label for="create-pass2">Повторите пароль</label>
+          <input class="winput" id="create-pass2" type="password" autocomplete="new-password" placeholder="Ещё раз тот же пароль" />
+        </div>
+        <p class="wmsg" id="create-msg"></p>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn primary" id="btn-create" disabled>Создать кошелёк</button>
+          <button type="button" class="wbtn" id="create-back">Назад</button>
+        </div>
+      </div>
+
+      <div id="wallet-restore" class="wallet-panel" hidden>
+        <p class="wallet-help">Вставьте резервный ключ, который был показан при создании кошелька. Задайте новый пароль — адрес и средства останутся те же.</p>
+        <div class="wfield">
+          <label for="restore-key">Резервный ключ (64 символа)</label>
+          <textarea class="winput" id="restore-key" rows="2" autocomplete="off" spellcheck="false" placeholder="Вставьте резервный ключ"></textarea>
+        </div>
+        <div class="wfield">
+          <label for="restore-pass">Новый пароль (минимум средняя сложность)</label>
+          <input class="winput" id="restore-pass" type="password" autocomplete="new-password" placeholder="Придумайте новый пароль" />
+          <div class="strength" id="restore-strength">
+            <div class="strength-bar"><div class="strength-fill" id="restore-strength-fill"></div></div>
+            <div class="strength-label" id="restore-strength-label">Введите пароль</div>
+          </div>
+        </div>
+        <div class="wfield">
+          <label for="restore-pass2">Повторите пароль</label>
+          <input class="winput" id="restore-pass2" type="password" autocomplete="new-password" placeholder="Ещё раз тот же пароль" />
+        </div>
+        <p class="wmsg" id="restore-msg"></p>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn primary" id="btn-restore" disabled>Восстановить кошелёк</button>
+          <button type="button" class="wbtn" id="restore-back">Назад</button>
+        </div>
+      </div>
+
+      <div id="wallet-locked" class="wallet-panel" hidden>
+        <p class="wallet-help">Кошелёк сохранён в этом браузере. Введите пароль, чтобы открыть адрес и баланс.</p>
+        <div class="wfield">
+          <label for="unlock-pass">Пароль кошелька</label>
+          <input class="winput" id="unlock-pass" type="password" autocomplete="current-password" placeholder="Пароль" />
+        </div>
+        <p class="wmsg" id="unlock-msg"></p>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn primary" id="btn-unlock">Войти</button>
+          <button type="button" class="wbtn" id="unlock-restore">Восстановить по резервному ключу</button>
+        </div>
+      </div>
+
+      <div id="wallet-recovery" class="warn" hidden>
+        <b>⚠ Сохраните резервный ключ сейчас.</b> Он показывает доступ к кошельку. Если забыть пароль, восстановить адрес и средства можно только этим ключом. Не отправляйте его никому и не храните в переписке.
+        <code class="recovery-key" id="recovery-key"></code>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn small" id="copy-recovery">Скопировать ключ</button>
+          <button type="button" class="wbtn small" id="recovery-done">Я сохранил ключ</button>
+        </div>
+      </div>
+
+      <div id="wallet-dash" class="wallet-dash" hidden>
+        <div class="wfield">
+          <label>Адрес для награды и переводов</label>
+          <div class="wallet-addr"><code id="wallet-address">—</code><button type="button" class="wbtn small" id="copy-address">Копировать</button></div>
+        </div>
+        <div class="balance-box">
+          <span class="bal" id="wallet-balance">—</span><span class="unit">VRTX</span>
+          <button type="button" class="wbtn small" id="refresh-balance">Обновить</button>
+        </div>
+        <div class="wfield">
+          <label>Майнинг на этот кошелёк</label>
+          <div class="mine-row">
+            <button type="button" class="wbtn primary" id="btn-mine">Начать майнинг</button>
+            <span class="mine-stats" id="mine-rate">—</span>
+          </div>
+          <p class="wmsg" id="mine-state">Майнинг наградит этот адрес. Нажмите кнопку, чтобы начать.</p>
+          <div class="found-list" id="mine-found"></div>
+        </div>
+        <div class="wallet-actions">
+          <button type="button" class="wbtn" id="btn-lock">Заблокировать</button>
+        </div>
+      </div>
+    </section>
+
     <section class="grid">
       <div class="card">
         <h2>Последние блоки <span class="count" id="blocks-count">0</span></h2>
@@ -224,6 +368,447 @@
       function refresh() { if (busy) return; busy = true; Promise.all([ fetch("/api/status", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/blocks?limit=10", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/mempool", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), fetch("/api/miners", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }) ]).then(function (res) { renderStatus(res[0]); renderBlocks(res[1]); renderMempool(res[2]); renderMiners(res[3]); setConn(true, "на связи · обновлено " + new Date().toLocaleTimeString("ru-RU")); }).catch(function (e) { setConn(false, "нет связи с узлом"); console.error("Vortex:", e); }).finally(function () { busy = false; }); }
       refresh(); setInterval(refresh, 2000);
     })();
+  </script>
+  <script>
+  (function () {
+    "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var LS_KEY = "vortex.wallet.v1";
+    var U = 1e8;
+    var ADDRESS_PREFIX = 0x46;
+
+    /* ===================== SHA-256 ===================== */
+    var K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    function sha256Bytes(bytes) {
+      var len = bytes.length, total = ((len + 9 + 63) >> 6) << 6;
+      var m = new Uint8Array(total); m.set(bytes); m[len] = 0x80;
+      var bits = len * 8;
+      m[total - 4] = (bits >>> 24) & 255; m[total - 3] = (bits >>> 16) & 255; m[total - 2] = (bits >>> 8) & 255; m[total - 1] = bits & 255;
+      var H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+      var w = new Uint32Array(64);
+      for (var off = 0; off < total; off += 64) {
+        var i;
+        for (i = 0; i < 16; i++) w[i] = (m[off + i * 4] << 24) | (m[off + i * 4 + 1] << 16) | (m[off + i * 4 + 2] << 8) | m[off + i * 4 + 3];
+        for (i = 16; i < 64; i++) {
+          var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (i = 0; i < 64; i++) {
+          var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g);
+          var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+          var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c);
+          var t2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      var out = new Uint8Array(32);
+      for (var j = 0; j < 8; j++) { out[j * 4] = (H[j] >>> 24) & 255; out[j * 4 + 1] = (H[j] >>> 16) & 255; out[j * 4 + 2] = (H[j] >>> 8) & 255; out[j * 4 + 3] = H[j] & 255; }
+      return out;
+    }
+    function sha256HexBytes(b) { var x = sha256Bytes(b), s = ""; for (var i = 0; i < x.length; i++) s += ("0" + x[i].toString(16)).slice(-2); return s; }
+    function sha256hex(bytes) { return sha256HexBytes(bytes); }
+    function sha256dHex(hexOrBytes) { var b = typeof hexOrBytes === "string" ? hexToBytes(hexOrBytes) : hexOrBytes; return sha256HexBytes(hexToBytes(sha256HexBytes(b))); }
+    function hexToBytes(hex) { hex = String(hex).replace(/^0x/i, ""); if (hex.length % 2) hex = "0" + hex; var a = new Uint8Array(hex.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(hex.substr(i * 2, 2), 16); return a; }
+    function bytesToHex(b) { var s = ""; for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2); return s; }
+    function textBytes(s) { return new TextEncoder().encode(s); }
+    function concatBytes() { var total = 0, i; for (i = 0; i < arguments.length; i++) total += arguments[i].length; var out = new Uint8Array(total), off = 0; for (i = 0; i < arguments.length; i++) { out.set(arguments[i], off); off += arguments[i].length; } return out; }
+
+    /* ===================== Base58Check ===================== */
+    var ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    function base58encode(buf) {
+      var n = 0n; for (var i = 0; i < buf.length; i++) n = n * 256n + BigInt(buf[i]);
+      var out = ""; while (n > 0n) { out = ALPHABET[Number(n % 58n)] + out; n /= 58n; }
+      for (var j = 0; j < buf.length; j++) { if (buf[j] === 0) out = "1" + out; else break; }
+      return out;
+    }
+    function base58checkEncode(payload) {
+      var checksum = sha256Bytes(sha256Bytes(payload)).slice(0, 4);
+      return base58encode(concatBytes(payload, checksum));
+    }
+
+    /* ===================== secp256k1 ===================== */
+    var SECP_P = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+    var SECP_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+    var SECP_GX = 0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n;
+    var SECP_GY = 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+    function mod(a, m) { a %= m; if (a < 0n) a += m; return a; }
+    function modPow(base, exp, m) { var r = 1n; base = mod(base, m); while (exp > 0n) { if (exp & 1n) r = r * base % m; base = base * base % m; exp >>= 1n; } return r; }
+    function modInv(a, m) { return modPow(mod(a, m), m - 2n, m); }
+    function pointAdd(p1, p2) {
+      if (!p1) return p2; if (!p2) return p1;
+      if (p1.x === p2.x) { if (mod(p1.y + p2.y, SECP_P) === 0n) return null; var l = mod(3n * p1.x * p1.x * modInv(2n * p1.y, SECP_P), SECP_P); }
+      else { var l2 = mod((p2.y - p1.y) * modInv(p2.x - p1.x, SECP_P), SECP_P); l = l2; }
+      var x = mod(l * l - p1.x - p2.x, SECP_P);
+      var y = mod(l * (p1.x - x) - p1.y, SECP_P);
+      return { x: x, y: y };
+    }
+    function pointMul(k) { var r = null, q = { x: SECP_GX, y: SECP_GY }; while (k > 0n) { if (k & 1n) r = pointAdd(r, q); q = pointAdd(q, q); k >>= 1n; } return r; }
+    function pubKeyFromPriv(privHex) {
+      var d = BigInt("0x" + privHex);
+      if (!(d > 0n && d < SECP_N)) throw new Error("неверный закрытый ключ");
+      var pt = pointMul(d); if (!pt) throw new Error("неверный закрытый ключ");
+      return ((pt.y & 1n) ? "03" : "02") + pt.x.toString(16).padStart(64, "0");
+    }
+    function addressFromPriv(privHex) {
+      var pub = pubKeyFromPriv(privHex);
+      var hash = sha256Bytes(hexToBytes(pub)).slice(0, 20);
+      var payload = new Uint8Array(21); payload[0] = ADDRESS_PREFIX; payload.set(hash, 1);
+      return base58checkEncode(payload);
+    }
+    function randomPrivKey() {
+      for (;;) {
+        var b = new Uint8Array(32); crypto.getRandomValues(b);
+        var d = BigInt("0x" + bytesToHex(b));
+        if (d > 0n && d < SECP_N) return bytesToHex(b);
+      }
+    }
+    /* ===================== ECDSA (как crypto.sign("sha256") в узле) ===================== */
+    function hmacSha256(key, data) {
+      if (key.length > 64) key = sha256Bytes(key);
+      var k = new Uint8Array(64); k.set(key);
+      var ipad = new Uint8Array(64), opad = new Uint8Array(64);
+      for (var i = 0; i < 64; i++) { ipad[i] = k[i] ^ 0x36; opad[i] = k[i] ^ 0x5c; }
+      return sha256Bytes(concatBytes(opad, sha256Bytes(concatBytes(ipad, data))));
+    }
+    function intToOctets(x) { var h = x.toString(16).padStart(64, "0"); return hexToBytes(h); }
+    function derInt(x) {
+      var h = x.toString(16); if (h.length % 2) h = "0" + h;
+      var b = hexToBytes(h); if (b[0] & 0x80) b = concatBytes(new Uint8Array([0]), b);
+      return concatBytes(new Uint8Array([0x02, b.length]), b);
+    }
+    function signMessageHex(message, privHex) {
+      var d = BigInt("0x" + privHex);
+      var h1 = sha256Bytes(textBytes(message));
+      var z = BigInt("0x" + bytesToHex(h1));
+      var x = intToOctets(d), h1b = intToOctets(z % SECP_N);
+      var V = new Uint8Array(32); V.fill(1);
+      var kk = new Uint8Array(32), t;
+      kk = hmacSha256(kk, concatBytes(V, new Uint8Array([0]), x, h1b)); V = hmacSha256(kk, V);
+      kk = hmacSha256(kk, concatBytes(V, new Uint8Array([1]), x, h1b)); V = hmacSha256(kk, V);
+      for (;;) {
+        V = hmacSha256(kk, V);
+        var k = BigInt("0x" + bytesToHex(V));
+        if (k >= 1n && k < SECP_N) break;
+        kk = hmacSha256(kk, concatBytes(V, new Uint8Array([0]))); V = hmacSha256(kk, V);
+      }
+      var R = pointMul(k);
+      var r = mod(R.x, SECP_N);
+      if (r === 0n) throw new Error("не удалось подписать");
+      var s = mod(modInv(k, SECP_N) * (z + r * d), SECP_N);
+      if (s === 0n) throw new Error("не удалось подписать");
+      var rb = derInt(r), sb = derInt(s);
+      var len = rb.length + sb.length;
+      return bytesToHex(concatBytes(new Uint8Array([0x30, len]), rb, sb));
+    }
+
+    /* ===================== Пароль и шифрование ===================== */
+    function evalPassword(pw) {
+      if (!pw) return { level: "", label: "Введите пароль", ok: false };
+      pw = String(pw);
+      var classes = 0;
+      if (/[a-z]/.test(pw)) classes++;
+      if (/[A-Z]/.test(pw)) classes++;
+      if (/[0-9]/.test(pw)) classes++;
+      if (/[^A-Za-z0-9]/.test(pw)) classes++;
+      var common = /^(?:password|qwerty|123456|12345678|111111|abc123|vortex|admin|letmein|iloveyou|welcome)/i.test(pw) || /^(.)\1+$/.test(pw) || /^(?:0123456789|1234567890|qwertyuiop|asdfghjkl|zxcvbnm)/i.test(pw);
+      var level = "weak";
+      if (!common) {
+        if ((pw.length >= 12 && classes >= 3) || (pw.length >= 16 && classes >= 2)) level = (pw.length >= 16 && classes >= 3) ? "strong" : "medium";
+      }
+      return { level: level, label: level === "strong" ? "сильный" : level === "medium" ? "средний" : "слабый", ok: level !== "weak" };
+    }
+    function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+    function unb64(str) { var s = atob(str), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+    async function deriveAesKey(password, salt, iterations) {
+      var base = await crypto.subtle.importKey("raw", textBytes(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    }
+    async function encryptWallet(obj, password) {
+      var salt = new Uint8Array(16), iv = new Uint8Array(12); crypto.getRandomValues(salt); crypto.getRandomValues(iv);
+      var iterations = 200000;
+      var key = await deriveAesKey(password, salt, iterations);
+      var cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, textBytes(JSON.stringify(obj)));
+      return { version: 1, address: obj.address, pubKey: obj.pubKey, kdf: "PBKDF2-SHA256", iterations: iterations, salt: b64(salt), iv: b64(iv), cipher: "AES-GCM", data: b64(new Uint8Array(cipher)) };
+    }
+    async function decryptWallet(wallet, password) {
+      var key = await deriveAesKey(password, unb64(wallet.salt), wallet.iterations || 200000);
+      var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(wallet.iv) }, key, unb64(wallet.data));
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    function readStored() { try { var raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+    function saveStored(w) { localStorage.setItem(LS_KEY, JSON.stringify(w)); }
+
+    /* ===================== UI кошелька ===================== */
+    var state = { address: null, pubKey: null, privKey: null, busy: false };
+    var mining = { running: false, workers: [], attempt: null, total: 0, workerHashes: [], lastAt: 0, lastTotal: 0, timer: null, found: [] };
+    function show(id, on) { $(id).hidden = !on; }
+    function setMsg(id, text, cls) { var el = $(id); el.textContent = text || ""; el.className = "wmsg" + (cls ? " " + cls : ""); }
+    function fmtCoins(vorts) {
+      vorts = Number(vorts) || 0; var whole = Math.floor(vorts / U); var frac = String(vorts % U).padStart(8, "0").replace(/0+$/, "");
+      return whole.toLocaleString("ru-RU") + (frac ? "," + frac : "");
+    }
+    function currentViewShow(which) {
+      show("wallet-start", which === "start");
+      show("wallet-create", which === "create");
+      show("wallet-restore", which === "restore");
+      show("wallet-locked", which === "locked");
+      if (which !== "dash") { show("wallet-dash", false); }
+    }
+    function updateStrength(pw, fillId, labelId) {
+      var res = evalPassword(pw);
+      var fill = $(fillId), label = $(labelId);
+      fill.className = "strength-fill" + (res.level ? " " + res.level : "");
+      label.className = "strength-label" + (res.level ? " " + res.level : "");
+      label.textContent = res.label;
+      return res;
+    }
+    function refreshCreateButton() {
+      var res = evalPassword($("create-pass").value);
+      var ok = res.ok && $("create-pass2").value === $("create-pass").value && $("create-pass").value.length > 0 && !state.busy;
+      $("btn-create").disabled = !ok;
+    }
+    function refreshRestoreButton() {
+      var res = evalPassword($("restore-pass").value);
+      var ok = res.ok && $("restore-pass2").value === $("restore-pass").value && $("restore-pass").value.length > 0 && !state.busy;
+      $("btn-restore").disabled = !ok;
+    }
+    function normalizeRecoveryKey(text) { return String(text || "").toLowerCase().replace(/[^0-9a-f]/g, ""); }
+    function showDashboard() {
+      currentViewShow("dash");
+      show("wallet-dash", true);
+      $("wallet-address").textContent = state.address;
+      $("wallet-badge").textContent = "сохранён";
+      refreshBalance();
+    }
+    function showRecoveryKey(privHex) {
+      $("recovery-key").textContent = privHex.replace(/(.{8})/g, "$1 ").trim();
+      show("wallet-recovery", true);
+    }
+    function readOnlyAddress() { return state.address; }
+    function rpc(method, params) {
+      return fetch("/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method: method, params: params || [] }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || "ошибка узла"); return d.result; });
+    }
+    function refreshBalance() {
+      if (!state.address) return Promise.resolve();
+      return rpc("listunspent", [[state.address]]).then(function (list) {
+        var sum = 0; for (var i = 0; i < list.length; i++) sum += Number(list[i].value) || 0;
+        $("wallet-balance").textContent = fmtCoins(sum);
+        return sum;
+      }).catch(function () { $("wallet-balance").textContent = "нет связи"; });
+    }
+
+    /* ===================== Майнинг в браузере ===================== */
+    var WORKER_SRC = ["var K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);","function rotr(x,n){return (x>>>n)|(x<<(32-n));}","function hex(b){var s='';for(var i=0;i<b.length;i++)s+=('00000000'+(b[i]>>>0).toString(16)).slice(-8);return s;}","function sha(b){var l=b.length,t=((l+9+63)>>6)<<6,m=new Uint8Array(t);m.set(b);m[l]=128;var bits=l*8;m[t-4]=(bits>>>24)&255;m[t-3]=(bits>>>16)&255;m[t-2]=(bits>>>8)&255;m[t-1]=bits&255;var H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),w=new Uint32Array(64);for(var off=0;off<t;off+=64){var i;for(i=0;i<16;i++)w[i]=(m[off+i*4]<<24)|(m[off+i*4+1]<<16)|(m[off+i*4+2]<<8)|m[off+i*4+3];for(i=16;i<64;i++){var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3),s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}var a=H[0],b2=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];for(i=0;i<64;i++){var S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b2)^(a&c)^(b2&c),t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;}H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;}return hex(H);}","var pre=null,target='',step=1,nonce=0,stop=false,count=0,last=0;","function hx(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return sha(a);}","self.onmessage=function(ev){var d=ev.data;"," if(d.cmd==='start'){pre=d.prefix;target=d.target;step=d.step;nonce=d.start;stop=false;count=0;last=Date.now();loop();return;}"," if(d.cmd==='stop'){stop=true;return;}};","function loop(){"," var end=Date.now()+120;"," while(Date.now()<end){","  for(var k=0;k<400;k++){","   var s=pre+nonce+'}';","   var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);","   var h=sha(a);","   if(h<target){self.postMessage({type:'found',nonce:nonce,hashes:count});stop=true;return;}","   nonce+=step; if(nonce>=4294967296)nonce-=4294967296; count++;","  }","  if(stop)return;"," }"," self.postMessage({type:'progress',hashes:count});"," setTimeout(loop,0);","}"].join("\n");
+    var workerUrl = null;
+    try { workerUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })); } catch (e) { workerUrl = null; }
+    function randHex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return bytesToHex(a); }
+    function pickInput(i) { var o = { txid: i.txid, vout: i.vout }; if (typeof i.coinbase === "string") o.coinbase = i.coinbase; if (typeof i.pubKey === "string") o.pubKey = i.pubKey; if (typeof i.signature === "string") o.signature = i.signature; return o; }
+    function txId(tx) { var body = { version: tx.version }; if (typeof tx.anchor === "number") body.anchor = tx.anchor; body.inputs = tx.inputs.map(pickInput); body.outputs = tx.outputs.map(function (o) { return { address: o.address, value: o.value }; }); body.locktime = tx.locktime; return sha256dHex(textBytes(JSON.stringify(body))); }
+    function merkleRoot(ids) { var level = ids.slice(); while (level.length > 1) { var next = []; for (var i = 0; i < level.length; i += 2) { var a = level[i], b = level[i + 1] === undefined ? level[i] : level[i + 1]; next.push(sha256dHex(hexToBytes(a + b))); } level = next; } return level[0]; }
+    function stopWorkers() { for (var i = 0; i < mining.workers.length; i++) { try { mining.workers[i].terminate(); } catch (e) { } } mining.workers = []; }
+    function setMineState(text, cls) { var el = $("mine-state"); el.textContent = text || ""; el.className = "wmsg" + (cls ? " " + cls : ""); }
+    function renderFound() {
+      if (!mining.found.length) { $("mine-found").innerHTML = ""; return; }
+      $("mine-found").innerHTML = mining.found.slice(0, 5).map(function (b) {
+        return "<div>Блок #" + b.height + " · награда " + fmtCoins(b.value) + " VRTX · хеш <code>" + b.hash + "</code></div>";
+      }).join("");
+    }
+    function stopMining() {
+      mining.running = false; clearTimeout(mining.timer); stopWorkers();
+      $("btn-mine").textContent = "Начать майнинг";
+      $("mine-rate").textContent = "—";
+      if (mining.found.length === 0) setMineState("Майнинг остановлен.");
+    }
+    function startAttempt(tpl) {
+      stopWorkers();
+      var coinbase = { version: 1, inputs: [{ txid: "0".repeat(64), vout: 4294967295, coinbase: tpl.height + ":" + randHex(8) }], outputs: tpl.coinbaseValue > 0 ? [{ address: state.address, value: tpl.coinbaseValue }] : [], locktime: 0 };
+      var txs = [coinbase].concat(tpl.transactions || []);
+      var ids = txs.map(txId);
+      var header = { version: 1, height: tpl.height, prevHash: tpl.prevHash, merkleRoot: merkleRoot(ids), timestamp: tpl.timestamp, target: tpl.target, nonce: 0 };
+      var full = JSON.stringify(header);
+      var prefix = full.slice(0, full.length - 2);
+      mining.attempt = { prefix: prefix, target: tpl.target, height: tpl.height, tpl: tpl, txs: txs, submitting: false };
+      mining.total = 0; mining.lastAt = Date.now(); mining.lastTotal = 0; mining.workerHashes = [];
+      if (!workerUrl) { setMineState("Браузер не поддерживает Worker, майнинг недоступен.", "err"); stopMining(); return; }
+      var n = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2));
+      for (var i = 0; i < n; i++) {
+        var w = new Worker(workerUrl);
+        (function (idx, worker) {
+          worker.onmessage = function (ev) { if (mining.workers.indexOf(worker) < 0) return; if (ev.data) { ev.data.worker = idx; onWorkerMessage(ev); } };
+          worker.onerror = function (e) { setMineState("Ошибка майнера: " + (e.message || "неизвестно"), "err"); stopMining(); };
+        })(i, w);
+        mining.workers.push(w); mining.workerHashes.push(0);
+        w.postMessage({ cmd: "start", prefix: prefix, target: tpl.target, step: n, start: Math.floor(Math.random() * 4294967296 / n) * n + i });
+      }
+      clearTimeout(mining.timer);
+      mining.timer = setTimeout(function () { if (mining.running && mining.attempt && !mining.attempt.submitting) newTemplate().catch(function () { }); }, 60000);
+    }
+    function newTemplate(tries) {
+      if (tries === undefined) tries = 15;
+      return rpc("getblocktemplate").then(function (tpl) {
+        if (!mining.running) return;
+        startAttempt(tpl);
+        setMineState("Майню блок #" + tpl.height + " · шаблон обновлён", "ok");
+      }).catch(function (e) {
+        if (!mining.running || tries <= 0) throw e;
+        setMineState("Жду шаблон от узла…");
+        return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return newTemplate(tries - 1); });
+      });
+    }
+    function onWorkerMessage(ev) {
+      var d = ev.data; if (!d || !mining.running) return;
+      if (d.type === "progress") {
+        mining.workerHashes[d.worker] = d.hashes;
+        mining.total = mining.workerHashes.reduce(function (a, b) { return a + b; }, 0);
+        var now = Date.now();
+        if (now - mining.lastAt >= 500) {
+          var rate = ((mining.total - mining.lastTotal) * 1000) / (now - mining.lastAt);
+          mining.lastAt = now; mining.lastTotal = mining.total;
+          $("mine-rate").textContent = Math.round(rate).toLocaleString("ru-RU") + " хеш/с · " + mining.total.toLocaleString("ru-RU") + " хешей";
+        }
+        return;
+      }
+      if (d.type === "found" && mining.attempt && !mining.attempt.submitting) {
+        var a = mining.attempt;
+        var checkHash = sha256HexBytes(textBytes(a.prefix + d.nonce + "}"));
+        if (!(checkHash < a.target)) return;
+        a.submitting = true; stopWorkers();
+        setMineState("Хеш найден (nonce " + d.nonce + "). Отправляю блок…");
+        var block = { header: { version: 1, height: a.tpl.height, prevHash: a.tpl.prevHash, merkleRoot: merkleRoot(a.txs.map(txId)), timestamp: a.tpl.timestamp, target: a.tpl.target, nonce: d.nonce }, transactions: a.txs };
+        rpc("submitblock", [block]).then(function (res) {
+          mining.found.unshift({ height: res.height, hash: res.hash, value: a.tpl.coinbaseValue });
+          renderFound();
+          setMineState("Блок #" + res.height + " найден! Награда " + fmtCoins(a.tpl.coinbaseValue) + " VRTX отправлена на " + state.address + ".", "ok");
+          refreshBalance();
+          if (mining.running) { a.submitting = false; return newTemplate(); }
+        }).catch(function (e) {
+          a.submitting = false;
+          if (!mining.running) return;
+          setMineState("Блок не принят: " + e.message + ". Пробую новый шаблон…");
+          return newTemplate().catch(function (e2) { setMineState("Не удалось получить шаблон: " + e2.message, "err"); stopMining(); });
+        });
+      }
+    }
+    function startMining() {
+      if (!state.address) return;
+      mining.running = true;
+      $("btn-mine").textContent = "Остановить майнинг";
+      setMineState("Получаю шаблон блока…");
+      newTemplate().catch(function (e) { setMineState("Не удалось начать: " + e.message, "err"); stopMining(); });
+    }
+
+    /* ===================== Обработчики ===================== */
+    $("show-create").addEventListener("click", function () { currentViewShow("create"); setMsg("create-msg", ""); $("create-pass").focus(); });
+    $("show-restore").addEventListener("click", function () { currentViewShow("restore"); setMsg("restore-msg", ""); $("restore-key").focus(); });
+    $("unlock-restore").addEventListener("click", function () { currentViewShow("restore"); setMsg("restore-msg", ""); $("restore-key").focus(); });
+    $("create-back").addEventListener("click", function () { currentViewShow("start"); });
+    $("restore-back").addEventListener("click", function () { currentViewShow(readStored() ? "locked" : "start"); });
+
+    $("create-pass").addEventListener("input", function () { updateStrength(this.value, "create-strength-fill", "create-strength-label"); refreshCreateButton(); });
+    $("create-pass2").addEventListener("input", refreshCreateButton);
+    $("restore-pass").addEventListener("input", function () { updateStrength(this.value, "restore-strength-fill", "restore-strength-label"); refreshRestoreButton(); });
+    $("restore-pass2").addEventListener("input", refreshRestoreButton);
+
+    $("btn-create").addEventListener("click", async function () {
+      var pw = $("create-pass").value, pw2 = $("create-pass2").value;
+      var res = evalPassword(pw);
+      if (!res.ok) { setMsg("create-msg", "Пароль слишком слабый: нужна минимум средняя сложность.", "err"); return; }
+      if (pw !== pw2) { setMsg("create-msg", "Пароли не совпадают.", "err"); return; }
+      state.busy = true; refreshCreateButton();
+      setMsg("create-msg", "Создаю кошелёк и шифрую ключ…");
+      try {
+        var priv = randomPrivKey();
+        var pub = pubKeyFromPriv(priv);
+        var address = addressFromPriv(priv);
+        var wallet = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: priv, createdAt: new Date().toISOString() }, pw);
+        saveStored(wallet);
+        state.address = address; state.pubKey = pub; state.privKey = priv;
+        $("create-pass").value = ""; $("create-pass2").value = ""; updateStrength("", "create-strength-fill", "create-strength-label");
+        setMsg("create-msg", "Кошелёк создан и сохранён в этом браузере.", "ok");
+        showRecoveryKey(priv);
+        showDashboard();
+      } catch (e) { setMsg("create-msg", "Не удалось создать кошелёк: " + (e.message || e), "err"); }
+      finally { state.busy = false; refreshCreateButton(); }
+    });
+
+    $("btn-unlock").addEventListener("click", async function () {
+      var stored = readStored(); if (!stored) { currentViewShow("start"); return; }
+      var pw = $("unlock-pass").value;
+      if (!pw) { setMsg("unlock-msg", "Введите пароль.", "err"); return; }
+      setMsg("unlock-msg", "Проверяю пароль…");
+      try {
+        var obj = await decryptWallet(stored, pw);
+        if (!obj || !obj.privKey) throw new Error("повреждённые данные");
+        var pub = pubKeyFromPriv(obj.privKey);
+        var address = addressFromPriv(obj.privKey);
+        if (address !== stored.address) throw new Error("адрес не совпадает");
+        state.address = address; state.pubKey = pub; state.privKey = obj.privKey;
+        $("unlock-pass").value = ""; setMsg("unlock-msg", "");
+        showDashboard();
+      } catch (e) { setMsg("unlock-msg", "Неверный пароль или повреждённый кошелёк.", "err"); }
+    });
+
+    $("btn-restore").addEventListener("click", async function () {
+      var key = normalizeRecoveryKey($("restore-key").value);
+      var pw = $("restore-pass").value, pw2 = $("restore-pass2").value;
+      var res = evalPassword(pw);
+      if (key.length !== 64) { setMsg("restore-msg", "Резервный ключ должен содержать 64 hex-символа.", "err"); return; }
+      if (!res.ok) { setMsg("restore-msg", "Пароль слишком слабый: нужна минимум средняя сложность.", "err"); return; }
+      if (pw !== pw2) { setMsg("restore-msg", "Пароли не совпадают.", "err"); return; }
+      state.busy = true; refreshRestoreButton();
+      setMsg("restore-msg", "Восстанавливаю кошелёк…");
+      try {
+        var pub = pubKeyFromPriv(key);
+        var address = addressFromPriv(key);
+        var wallet = await encryptWallet({ version: 1, network: "main", address: address, pubKey: pub, privKey: key, createdAt: new Date().toISOString() }, pw);
+        saveStored(wallet);
+        state.address = address; state.pubKey = pub; state.privKey = key;
+        $("restore-key").value = ""; $("restore-pass").value = ""; $("restore-pass2").value = ""; updateStrength("", "restore-strength-fill", "restore-strength-label");
+        setMsg("restore-msg", "Кошелёк восстановлен. Адрес и средства те же.", "ok");
+        showDashboard();
+      } catch (e) { setMsg("restore-msg", "Не удалось восстановить: " + (e.message || e), "err"); }
+      finally { state.busy = false; refreshRestoreButton(); }
+    });
+
+    $("btn-lock").addEventListener("click", function () {
+      stopMining(); state.privKey = null; state.address = null; state.pubKey = null;
+      show("wallet-recovery", false); show("wallet-dash", false); currentViewShow("locked");
+      $("wallet-badge").textContent = "сохранён";
+      setMsg("unlock-msg", "");
+    });
+    $("recovery-done").addEventListener("click", function () { show("wallet-recovery", false); });
+    $("copy-recovery").addEventListener("click", function () { copyText(normalizeRecoveryKey($("recovery-key").textContent), this); });
+    $("copy-address").addEventListener("click", function () { copyText($("wallet-address").textContent, this); });
+    function copyText(t, btn) {
+      var done = function () { var old = btn.textContent; btn.textContent = "Скопировано"; setTimeout(function () { btn.textContent = old; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(function () { });
+      else { try { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done(); } catch (e) { } }
+    }
+    $("refresh-balance").addEventListener("click", refreshBalance);
+    $("btn-mine").addEventListener("click", function () { if (mining.running) stopMining(); else startMining(); });
+
+    /* ===================== Старт ===================== */
+    var storedInit = readStored();
+    if (storedInit && storedInit.address && storedInit.data) {
+      $("wallet-badge").textContent = "сохранён";
+      currentViewShow("locked");
+    } else {
+      currentViewShow("start");
+    }
+    window.VortexWallet = {
+      deriveAddress: addressFromPriv,
+      pubKeyFromPriv: pubKeyFromPriv,
+      signMessageHex: signMessageHex,
+      evalPassword: evalPassword
+    };
+  })();
   </script>
 </body>
 </html>
