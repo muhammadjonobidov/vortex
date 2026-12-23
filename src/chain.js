@@ -204,7 +204,20 @@ function checkBlock(net, prefix, block, utxos, opts = {}) {
     const maxAge = net.txAnchorBlocks === undefined ? 120 : net.txAnchorBlocks;
     if (!Number.isSafeInteger(tx.anchor) || tx.anchor < 0) return fail(`транзакция ${i} отклонена: не указан якорь перевода (номер блока при подписи)`);
     if (tx.anchor > height || height - tx.anchor > maxAge) return fail(`транзакция ${i} отклонена: якорь перевода устарел или из будущего — подпишите перевод заново`);
-    try { txLib.verifyTx(tx, net); } catch (e) { return fail(`транзакция ${i} отклонена: ${e.message}`); }
+        try {
+      txLib.verifyTx(tx, net);
+    } catch (e) {
+      return fail(`транзакция ${i} отклонена: ${e.message}`);
+    }
+    // Зрелость награды майнера (coinbase): как в мемпуле.
+    const maturity = net.coinbaseMaturityBlocks === undefined ? COINBASE_MATURITY : net.coinbaseMaturityBlocks;
+    for (const inp of tx.inputs) {
+      const key = `${inp.txid}:${inp.vout}`;
+      const coin = newUtxos.get(key);
+      if (coin && coin.coinbase && height - coin.height < maturity) {
+        return fail(`награда за блок #${coin.height} ещё не созрела: нужно подтверждение, подождите блок #${coin.height + maturity}`);
+      }
+    }
     try {
       const txFee = applyTx(net, tx, newUtxos, height);
       const minFee = net.minTxFee === undefined ? 0 : net.minTxFee;
